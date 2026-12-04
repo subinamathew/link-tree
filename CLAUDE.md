@@ -2,7 +2,7 @@
 
 This file provides operational guidance for Anthropic's Claude Code and Claude-based development agents working on the Echo Kirche project.
 
-> **RULE OF PRECEDENCE**: [`AGENTS.md`](./AGENTS.md) is the authoritative Single Source of Truth for all architectural rules, DO/DO NOT constraints, privacy guardrails, and coding conventions.
+> **RULE OF PRECEDENCE**: [`AGENTS.md`](./AGENTS.md) is the authoritative Single Source of Truth for agent governance, HITL gates (`G0`–`G3`), branch isolation, architectural rules, DO/DO NOT constraints, privacy guardrails, and coding conventions.
 
 ---
 
@@ -60,10 +60,12 @@ npm run dev
 ## 4. Pre-Flight & Post-Flight Checklist
 
 ### Pre-Flight:
-1. Review [`AGENTS.md`](./AGENTS.md) and relevant `docs/*.md`.
-2. Inspect existing components in `src/_includes/components/` and tokens in `src/styles/tokens/`.
+1. Inspect `git status --porcelain`, `git branch --show-current`, and `git rev-parse HEAD`; follow `AGENTS.md` §0 (untrusted-input boundary, one-ticket-per-branch isolation, and HITL gates `G0`–`G3`).
+2. Review [`AGENTS.md`](./AGENTS.md) and relevant `docs/*.md`.
+3. Inspect existing components in `src/_includes/components/` and tokens in `src/styles/tokens/`.
 
 ### Post-Flight:
-1. Run `npm run validate && npm run build && npm test`.
-2. Ensure all 55+ test assertions pass with 0 errors.
+1. Run `npm run validate && npm run build && npm test` and record exact exit codes, test counts, and any verification limits.
+2. Ensure all test assertions pass with 0 errors without weakening checks.
 3. Update corresponding `docs/*.md` if any schema, token, or dependency was altered.
+4. Request explicit Gate `G2` approval before committing and separate approval before pushing, opening a PR, merging, or deploying.
