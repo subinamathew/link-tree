@@ -285,6 +285,24 @@
       }
     },
     {
+      "id": "weihnachten-share-demo",
+      "type": "image-vertical",
+      "label": "Echo Kirche – Weihnachten teilen",
+      "url": "https://kirche-echo.de/",
+      "displayInDefault": true,
+      "share_enabled": true,
+      "meta_text_heading": "Echo Kirche – Weihnachten",
+      "meta_text_body": "Weihnachten mit Echo Kirche erleben!",
+      "meta_text_link": "https://kirche-echo.de/",
+      "glow": true,
+      "image": {
+        "src": "/assets/images/echo-home-helmstedt-803x1024.webp",
+        "alt": "Weihnachten mit Echo Kirche erleben",
+        "width": 803,
+        "height": 1024
+      }
+    },
+    {
       "id": "photo-gifhorn",
       "type": "image-horizontal",
       "label": "Eindrücke aus dem Gemeindeleben",

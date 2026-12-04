@@ -720,7 +720,9 @@ describe('Component Markup & Accessibility Contracts', () => {
         textContent: '',
         innerHTML: '',
         hidden: false,
-        style: {},
+        style: {
+          setProperty: (k, v) => { el.style[k] = v; }
+        },
         children,
         parentNode: null,
         setAttribute: (k, v) => { attrs[k] = String(v); },

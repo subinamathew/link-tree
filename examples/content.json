@@ -19,6 +19,11 @@
       "url": "https://example.com/project",
       "displayInDefault": false,
       "showOn": ["instagram"],
+      "share_enabled": true,
+      "meta_text_heading": "Echo Kirche – Weihnachten",
+      "meta_text_body": "Weihnachten mit Echo Kirche erleben!",
+      "meta_text_link": "https://kirche-echo.de/",
+      "glow": true,
       "image": {
         "src": "/assets/images/project.webp",
         "alt": "Featured project preview",

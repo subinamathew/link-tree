@@ -187,10 +187,45 @@
     }
   }
 
+  function spawnSnowBurst(btn) {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const card = btn.closest('.image-card');
+    if (!card || typeof document.createElement !== 'function') return;
+
+    const burst = document.createElement('span');
+    burst.className = 'image-card__share-burst';
+    burst.setAttribute('aria-hidden', 'true');
+
+    const offsets = [
+      [-28, -32], [-12, -40], [10, -38], [28, -28],
+      [-36, -8], [36, -6], [-26, 22], [0, 30], [26, 24],
+      [-14, -22], [16, -20], [0, -28]
+    ];
+
+    offsets.forEach(([tx, ty], i) => {
+      const flake = document.createElement('span');
+      flake.className = 'image-card__share-flake';
+      flake.style.setProperty('--tx', `${tx}px`);
+      flake.style.setProperty('--ty', `${ty}px`);
+      flake.style.setProperty('--delay', `${(i % 4) * 40}ms`);
+      burst.appendChild(flake);
+    });
+
+    btn.appendChild(burst);
+    setTimeout(() => burst.remove(), 800);
+  }
+
   document.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-image-share]');
     if (!btn) return;
     event.preventDefault();
+    spawnSnowBurst(btn);
     handleShareClick(btn);
   });
 })();
