@@ -1,16 +1,16 @@
 // ChristmasTree component
-// Inspired by Uwe Chardon's CodePen: https://codepen.io/uchardon/pen/ExvBBpL
-// Scoped strictly under .christmas-tree; uses semantic tokens and respects reduced motion.
+// Adapted from Uwe Chardon's CodePen: https://codepen.io/uchardon/pen/ExvBBpL
+// Scoped strictly under .christmas-tree; respects reduced motion.
 
 .christmas-tree {
   display: flex;
   justify-content: center;
   align-items: center;
   inline-size: 100%;
-  max-inline-size: 200px;
+  max-inline-size: 220px;
   margin-inline: auto;
   margin-block: var(--space-lg, 1.5rem) var(--space-sm, 0.5rem);
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
 }
 
@@ -19,46 +19,36 @@
   inline-size: 100%;
   block-size: auto;
   max-block-size: 220px;
-}
+  overflow: visible;
 
-.christmas-tree__top-star {
-  fill: var(--color-action-bg, #08415c);
-  stroke: var(--color-on-action-bg, #fefadc);
-  stroke-width: 1.5;
-  transform-origin: 120px 30px;
-  animation: christmas-tree-top-pulse 2.8s ease-in-out infinite;
-}
-
-.christmas-tree__star {
-  fill: var(--color-action-bg, #08415c);
-  opacity: 0;
-  animation: christmas-tree-star-reveal 3.2s ease-in-out infinite;
-  animation-delay: calc(var(--no, 0) * 75ms);
-}
-
-.christmas-tree__trunk {
-  fill: var(--color-text-muted, var(--color-text, #08415c));
-  opacity: 0.75;
-}
-
-@keyframes christmas-tree-star-reveal {
-  0%,
-  100% {
-    opacity: 0.15;
+  path {
+    fill: #379157;
+    stroke: #379157;
+    stroke-width: 0.2;
+    transform: scale(0);
+    transform-origin: 50% 50%;
+    animation: christmas-tree-star 8s ease-in-out infinite;
+    animation-delay: calc(var(--no) * 0.025s);
+    transform-box: fill-box;
   }
-  45%,
+}
+
+@keyframes christmas-tree-star {
+  0% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.74, 1.72, 0.57, 1.01);
+  }
+  10% {
+    transform: scale(1);
+  }
   65% {
-    opacity: 1;
+    transform: translateY(0px) scale(1);
   }
-}
-
-@keyframes christmas-tree-top-pulse {
-  0%,
+  75% {
+    transform: translateY(50px) scale(0);
+  }
   100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
+    transform: translateY(0px) scale(0);
   }
 }
 
@@ -174,10 +164,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .christmas-tree__top-star,
-  .christmas-tree__star {
+  .christmas-tree__svg path {
     animation: none;
-    opacity: 1;
+    transform: scale(1);
   }
 
   .christmas-tree__snowflakes {
