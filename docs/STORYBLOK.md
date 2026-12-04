@@ -817,3 +817,21 @@ You can also trigger a rebuild at any time using a simple `curl` request from yo
 curl -X POST -d '{}' https://api.netlify.com/build_hooks/<YOUR_BUILD_HOOK_ID>
 ```
 
+
+
+---
+
+## Optional Christmas Tree (`christmas_tree`)
+
+The root `link_page` schema includes an optional `christmas` slot (`type: bloks`, `maximum: 1`, whitelist: `christmas_tree`) positioned between **Body** and **Footer**.
+
+### Editor Setup & Toggle Steps
+1. Sync the new `christmas_tree` schema and `link_page.christmas` slot to Storyblok using the repository's schema workflow:
+   ```bash
+   npm run storyblok:push
+   ```
+2. Open a **Link Page** story in the Storyblok Visual Editor.
+3. Locate the **Christmas** section between **Body** and **Footer**.
+4. Add one **Christmas Tree** (`christmas_tree`) component and switch **Show Christmas tree** (`enabled`) **On** (`true`) to display the animated tree immediately before the footer. Optionally switch **Show falling snow** (`snow`) **On** (`true`) to enable falling snowflakes.
+5. Switch **Show Christmas tree** **Off** (`false`) to hide it completely, or remove the component to restore the normal page.
+6. Save/publish and trigger the existing static rebuild. When `enabled` is unset or `false`, no tree, no snow, and no empty wrapper or spacing are rendered.

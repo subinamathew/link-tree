@@ -1,0 +1,175 @@
+// ChristmasTree component
+// Adapted from Uwe Chardon's CodePen: https://codepen.io/uchardon/pen/ExvBBpL
+// Scoped strictly under .christmas-tree; respects reduced motion.
+
+.christmas-tree {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 220px;
+  margin-inline: auto;
+  margin-block: var(--space-lg, 1.5rem) var(--space-sm, 0.5rem);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.christmas-tree__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 220px;
+  overflow: visible;
+
+  path {
+    fill: #379157;
+    stroke: #379157;
+    stroke-width: 0.2;
+    transform: scale(0);
+    transform-origin: 50% 50%;
+    animation: christmas-tree-star 8s ease-in-out infinite;
+    animation-delay: calc(var(--no) * 0.025s);
+    transform-box: fill-box;
+  }
+}
+
+@keyframes christmas-tree-star {
+  0% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.74, 1.72, 0.57, 1.01);
+  }
+  10% {
+    transform: scale(1);
+  }
+  65% {
+    transform: translateY(0px) scale(1);
+  }
+  75% {
+    transform: translateY(50px) scale(0);
+  }
+  100% {
+    transform: translateY(0px) scale(0);
+  }
+}
+
+// Optional falling snow overlay (when snow: true)
+.christmas-tree__snowflakes {
+  pointer-events: none;
+}
+
+.christmas-tree__snowflake {
+  position: fixed;
+  top: -10%;
+  z-index: 9999;
+  color: #fff;
+  font-size: 1em;
+  font-family: Arial, sans-serif;
+  text-shadow: 0 0 5px #000;
+  user-select: none;
+  cursor: default;
+  pointer-events: none;
+  animation-name: christmas-snowflakes-shake;
+  animation-duration: 3s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+
+  &:nth-of-type(1) {
+    left: 10%;
+    animation-delay: 1s;
+    .christmas-tree__snowflake-inner { animation-delay: 1s; }
+  }
+  &:nth-of-type(2) {
+    left: 20%;
+    animation-delay: 0.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 6s; }
+  }
+  &:nth-of-type(3) {
+    left: 30%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 4s; }
+  }
+  &:nth-of-type(4) {
+    left: 40%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 2s; }
+  }
+  &:nth-of-type(5) {
+    left: 50%;
+    animation-delay: 3s;
+    .christmas-tree__snowflake-inner { animation-delay: 8s; }
+  }
+  &:nth-of-type(6) {
+    left: 60%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 6s; }
+  }
+  &:nth-of-type(7) {
+    left: 70%;
+    animation-delay: 1s;
+    .christmas-tree__snowflake-inner { animation-delay: 2.5s; }
+  }
+  &:nth-of-type(8) {
+    left: 80%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 1s; }
+  }
+  &:nth-of-type(9) {
+    left: 90%;
+    animation-delay: 1.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 3s; }
+  }
+  &:nth-of-type(10) {
+    left: 25%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 2s; }
+  }
+  &:nth-of-type(11) {
+    left: 65%;
+    animation-delay: 2.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 4s; }
+  }
+  &:nth-of-type(12) {
+    left: 1%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 0s; }
+  }
+}
+
+.christmas-tree__snowflake-inner {
+  animation-duration: 10s;
+  animation-name: christmas-snowflakes-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+}
+
+@keyframes christmas-snowflakes-fall {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(110vh);
+  }
+}
+
+@keyframes christmas-snowflakes-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-tree__svg path {
+    animation: none;
+    transform: scale(1);
+  }
+
+  .christmas-tree__snowflakes {
+    display: none;
+  }
+}

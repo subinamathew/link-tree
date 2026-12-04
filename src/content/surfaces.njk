@@ -46,6 +46,11 @@ eleventyComputed:
     </ul>
   </main>
 
+  {% set christmasBlok = storyblok.content.christmas[0] if (storyblok and storyblok.content and storyblok.content.christmas and storyblok.content.christmas.length) else site.christmas %}
+  {% if christmasBlok and christmasBlok.enabled === true %}
+    {% include "components/ChristmasTree.njk" %}
+  {% endif %}
+
   {% set rawFooters = storyblok.content.footer if (storyblok and storyblok.content and storyblok.content.footer and storyblok.content.footer.length) else footers %}
   {% set visibleFooters = rawFooters | filterBySurface(currentRoute.surface) %}
   {% for footerBlok in visibleFooters %}

@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "theme": "warm",
+  "christmas": {
+    "enabled": true,
+    "snow": true
+  },
   "profile": {
     "name": "Echo Kirche",
     "avatar": ""

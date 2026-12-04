@@ -33,6 +33,14 @@
     "links": {
       "type": "array",
       "items": { "$ref": "#/$defs/item" }
+    },
+    "christmas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "snow": { "type": "boolean", "default": false }
+      }
     }
   },
   "$defs": {

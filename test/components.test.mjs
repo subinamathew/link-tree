@@ -1632,6 +1632,53 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.equal(modalOpened, false, 'Clicking close button closes modal');
     assert.equal(bodyEl.style.overflow, '', 'Closing modal restores body scroll');
   });
+
+  test('ChristmasTree component renders only when enabled, supports snow, and respects reduced-motion', async () => {
+    const njk = (await import('nunjucks')).default;
+    const env = njk.configure('src/_includes', { autoescape: true });
+    env.addFilter('storyblokEditable', (val) => (val && val._editable ? `data-blok-c="${val._editable}"` : ''));
+
+    // 1. Disabled / missing -> renders nothing
+    const offHtml = env.render('components/ChristmasTree.njk', { christmasBlok: { enabled: false } }).trim();
+    assert.equal(offHtml, '', 'Disabled ChristmasTree must render empty string');
+    const missingHtml = env.render('components/ChristmasTree.njk', {}).trim();
+    assert.equal(missingHtml, '', 'Missing ChristmasTree must render empty string');
+
+    // 2. Enabled without snow -> renders decorative SVG without snowflakes
+    const onHtml = env.render('components/ChristmasTree.njk', {
+      christmasBlok: { enabled: true, snow: false, _editable: 'test-uid' }
+    });
+    assert.match(onHtml, /class="christmas-tree"/);
+    assert.match(onHtml, /aria-hidden="true"/);
+    assert.match(onHtml, /focusable="false"/);
+    assert.doesNotMatch(onHtml, /christmas-tree__snowflakes/);
+
+    // 3. Enabled with snow -> renders 12 snowflakes
+    const snowHtml = env.render('components/ChristmasTree.njk', {
+      christmasBlok: { enabled: true, snow: true }
+    });
+    assert.match(snowHtml, /christmas-tree__snowflakes/);
+    const flakeMatches = snowHtml.match(/class="christmas-tree__snowflake"/g) || [];
+    assert.equal(flakeMatches.length, 12, 'Must render 12 snowflakes when snow is enabled');
+
+    // 4. Storyblok schema & CSS reduced-motion check
+    const componentsJson = JSON.parse(fs.readFileSync(path.resolve('storyblok/components.json'), 'utf8'));
+    const linkPage = componentsJson.components.find((c) => c.name === 'link_page');
+    assert.ok(linkPage.schema.christmas, 'link_page must define christmas slot');
+    assert.deepEqual(linkPage.schema.christmas.component_whitelist, ['christmas_tree']);
+    const treeComp = componentsJson.components.find((c) => c.name === 'christmas_tree');
+    assert.ok(treeComp && treeComp.schema.enabled && treeComp.schema.snow, 'christmas_tree must define enabled and snow');
+
+    const css = fs.readFileSync(path.resolve('_site/css/main.css'), 'utf8');
+    assert.match(css, /\.christmas-tree/);
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+
+    // 5. Built index.html renders christmas-tree before footer when enabled in site.json
+    const indexHtml = fs.readFileSync(path.resolve('_site/index.html'), 'utf8');
+    const treeIdx = indexHtml.indexOf('class="christmas-tree"');
+    const footerIdx = indexHtml.indexOf('class="footer-legal"');
+    assert.ok(treeIdx !== -1 && footerIdx !== -1 && treeIdx < footerIdx, 'christmas-tree must render before footer-legal');
+  });
 });
 
 
