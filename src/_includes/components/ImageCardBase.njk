@@ -33,20 +33,59 @@
 {% set imgAlt = (item.image.alt if (primaryImg and item.image and item.image.alt) else "") or item.label or "" %}
 {% set imgWidth = item.image.width if (primaryImg and item.image and item.image.width) else defaultWidth %}
 {% set imgHeight = item.image.height if (primaryImg and item.image and item.image.height) else defaultHeight %}
-<a class="image-card image-card--{{ imageCardVariant }}" href="{{ resolvedCardUrl }}" rel="noopener noreferrer">
-  {% if imgSrc %}
-  <div class="image-card__media">
-    <img src="{{ imgSrc }}" alt="{{ imgAlt }}" width="{{ imgWidth }}" height="{{ imgHeight }}" loading="lazy" />
-  </div>
-  {% endif %}
-  {% if item.label %}
-  <div class="image-card__content">
-    <span class="image-card__title">{{ item.label }}</span>
-    <span class="image-card__arrow" aria-hidden="true">
-      <svg class="fa-svg fa-arrow-right" viewBox="0 0 448 512" fill="currentColor" width="16" height="16">
-        <path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
-      </svg>
+{% set isGlow = item.glow == true or item.glow == "true" %}
+{% set shareEnabled = (item.share_enabled == true or item.share_enabled == "true" or item.shareEnabled == true or item.shareEnabled == "true") and imgSrc %}
+{% set shareHeading = (item.meta_text_heading or item.metaTextHeading or "Echo Kirche – Weihnachten") | trim %}
+{% set shareBody = (item.meta_text_body or item.metaTextBody or "Weihnachten mit Echo Kirche erleben!") | trim %}
+{% set rawShareUrl = (item.meta_text_link or item.metaTextLink or "") | resolveUrl %}
+{% set shareUrl = rawShareUrl if (rawShareUrl and rawShareUrl.indexOf("https://") == 0) else "https://kirche-echo.de/" %}
+{% set shareAriaLabel = ("Bild teilen: " + item.label) if item.label else "Bild teilen" %}
+<article class="image-card image-card--{{ imageCardVariant }}{% if isGlow %} image-card--glow{% endif %}">
+  <a class="image-card__link" href="{{ resolvedCardUrl }}" rel="noopener noreferrer">
+    {% if imgSrc %}
+    <div class="image-card__media">
+      <img src="{{ imgSrc }}" alt="{{ imgAlt }}" width="{{ imgWidth }}" height="{{ imgHeight }}" loading="lazy" />
+    </div>
+    {% endif %}
+    {% if item.label %}
+    <div class="image-card__content">
+      <span class="image-card__title">{{ item.label }}</span>
+      <span class="image-card__arrow" aria-hidden="true">
+        <svg class="fa-svg fa-arrow-right" viewBox="0 0 448 512" fill="currentColor" width="16" height="16">
+          <path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+        </svg>
+      </span>
+    </div>
+    {% endif %}
+  </a>
+  {% if shareEnabled %}
+  <button
+    type="button"
+    class="image-card__share"
+    aria-label="{{ shareAriaLabel }}"
+    data-image-share
+    data-share-image="{{ imgSrc }}"
+    data-share-title="{{ shareHeading }}"
+    data-share-text="{{ shareBody }}"
+    data-share-url="{{ shareUrl }}"
+  >
+    <span class="image-card__share-icon" aria-hidden="true">
+      {% set iconName = "share" %}
+      {% include "components/FaIcon.njk" %}
     </span>
+    <span class="image-card__share-label">Bild teilen</span>
+  </button>
+  <span class="image-card__share-status" role="status" aria-live="polite"></span>
+  <div class="image-card__share-fallback" hidden>
+    <a class="image-card__share-action" href="{{ imgSrc }}" download>Bild speichern</a>
+    <button
+      type="button"
+      class="image-card__share-action"
+      data-copy-text="{{ shareHeading }}&#10;{{ shareBody }}&#10;{{ shareUrl }}"
+      data-copied-text="Kopiert!"
+    >Text &amp; Link kopieren</button>
+    <button type="button" class="image-card__share-action" data-share-text-only hidden>Link teilen</button>
+    <button type="button" class="image-card__share-close" data-share-close aria-label="Teilen-Optionen schließen">&times;</button>
   </div>
   {% endif %}
-</a>
+</article>

@@ -623,6 +623,292 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.doesNotMatch(htmlUnsafe, /src="#"/);
   });
 
+  test('ImageCardHorizontal & ImageCardVertical support opt-in share_enabled and independent glow without nested interactive controls', async () => {
+    const nunjucks = (await import('nunjucks')).default;
+    const { resolveStoryblokUrl } = await import('../src/utils/storyblok-url.js');
+    const env = nunjucks.configure(path.resolve('src/_includes'), { autoescape: true });
+    env.addFilter('resolveUrl', resolveStoryblokUrl);
+
+    // 1. Default / disabled: no share button, no share attrs, no glow
+    for (const tpl of ['components/ImageCardHorizontal.njk', 'components/ImageCardVertical.njk']) {
+      const htmlOff = env.render(tpl, {
+        item: {
+          url: 'https://example.com/card',
+          label: 'Normal Card',
+          image_url: '/assets/images/echo-home-gifhorn-1024x682.webp',
+          share_enabled: false,
+          glow: false
+        }
+      });
+      assert.doesNotMatch(htmlOff, /data-image-share/);
+      assert.doesNotMatch(htmlOff, /image-card__share/);
+      assert.doesNotMatch(htmlOff, /image-card--glow/);
+      assert.match(htmlOff, /<article class="image-card image-card--(?:horizontal|vertical)">/);
+      assert.match(htmlOff, /<a class="image-card__link" href="https:\/\/example\.com\/card"/);
+    }
+
+    // 2. Enabled share + glow on both variants, with special characters and camelCase aliases
+    const htmlShareGlow = env.render('components/ImageCardVertical.njk', {
+      item: {
+        url: 'https://kirche-echo.de/card-dest',
+        label: 'Weihnachten "2026" & Mehr',
+        image: { filename: '/assets/images/echo-home-helmstedt-803x1024.webp', alt: 'Flyer' },
+        shareEnabled: true,
+        glow: true,
+        metaTextHeading: 'Echo & Freunde "Weihnachten"',
+        metaTextBody: 'Komm vorbei – Weihnachten erleben!',
+        metaTextLink: 'https://kirche-echo.de/weihnachten'
+      }
+    });
+    assert.match(htmlShareGlow, /class="image-card image-card--vertical image-card--glow"/);
+    assert.match(htmlShareGlow, /<button[^>]*class="image-card__share"[^>]*data-image-share/);
+    assert.match(htmlShareGlow, /aria-label="Bild teilen: Weihnachten &quot;2026&quot; &amp; Mehr"/);
+    assert.match(htmlShareGlow, /data-share-image="\/assets\/images\/echo-home-helmstedt-803x1024\.webp"/);
+    assert.match(htmlShareGlow, /data-share-title="Echo &amp; Freunde &quot;Weihnachten&quot;"/);
+    assert.match(htmlShareGlow, /data-share-text="Komm vorbei – Weihnachten erleben!"/);
+    assert.match(htmlShareGlow, /data-share-url="https:\/\/kirche-echo\.de\/weihnachten"/);
+    // Ensure <button> is NOT inside <a>
+    assert.match(htmlShareGlow, /<\/a>\s*<button/);
+
+    // 3. Glow only (share_enabled: false) + optional label omitted
+    const htmlGlowOnly = env.render('components/ImageCardHorizontal.njk', {
+      item: {
+        url: 'https://kirche-echo.de/only-glow',
+        image_url: '/assets/images/es26-hero-1-1536x864.webp',
+        glow: true,
+        share_enabled: false
+      }
+    });
+    assert.match(htmlGlowOnly, /image-card--glow/);
+    assert.doesNotMatch(htmlGlowOnly, /data-image-share/);
+    assert.doesNotMatch(htmlGlowOnly, /image-card__content/);
+
+    // 4. Share enabled but missing image -> no share button rendered
+    const htmlNoImg = env.render('components/ImageCardHorizontal.njk', {
+      item: {
+        url: 'https://kirche-echo.de/no-img',
+        label: 'No Image',
+        share_enabled: true
+      }
+    });
+    assert.doesNotMatch(htmlNoImg, /data-image-share/);
+
+    // 5. Invalid / relative / unsafe meta_text_link falls back to https://kirche-echo.de/ (never item.url)
+    const htmlBadShareUrl = env.render('components/ImageCardHorizontal.njk', {
+      item: {
+        url: 'https://kirche-echo.de/card-specific-url',
+        image_url: '/assets/images/es26-hero-1-1536x864.webp',
+        share_enabled: true,
+        meta_text_link: 'javascript:alert(1)'
+      }
+    });
+    assert.match(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/"/);
+    assert.doesNotMatch(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/card-specific-url"/);
+  });
+
+  test('image-share.js executes native Web Share file flow, handles AbortError silently, and provides safe fallback without current-page URL', async () => {
+    const vm = await import('node:vm');
+    const shareScript = fs.readFileSync(path.resolve('src/assets/js/image-share.js'), 'utf8');
+
+    const makeElement = (tagName = 'div') => {
+      const attrs = {};
+      const children = [];
+      const listeners = {};
+      const el = {
+        tagName: tagName.toUpperCase(),
+        className: '',
+        textContent: '',
+        innerHTML: '',
+        hidden: false,
+        style: {
+          setProperty: (k, v) => { el.style[k] = v; }
+        },
+        children,
+        parentNode: null,
+        setAttribute: (k, v) => { attrs[k] = String(v); },
+        getAttribute: (k) => (k in attrs ? attrs[k] : null),
+        hasAttribute: (k) => k in attrs,
+        appendChild: (c) => { c.parentNode = el; children.push(c); return c; },
+        remove: () => {
+          if (el.parentNode) {
+            const idx = el.parentNode.children.indexOf(el);
+            if (idx >= 0) el.parentNode.children.splice(idx, 1);
+          }
+        },
+        focus: () => {},
+        addEventListener: (ev, fn) => { listeners[ev] = listeners[ev] || []; listeners[ev].push(fn); },
+        dispatchClick: async () => {
+          for (const fn of listeners.click || []) await fn({ preventDefault: () => {}, target: el });
+        },
+        querySelector: (sel) => {
+          const cls = sel.startsWith('.') ? sel.slice(1) : null;
+          const attr = sel.startsWith('[') ? sel.slice(1, -1) : null;
+          for (const c of children) {
+            if (cls && c.className.split(/\s+/).includes(cls)) return c;
+            if (attr && c.hasAttribute(attr)) return c;
+            const nested = c.querySelector(sel);
+            if (nested) return nested;
+          }
+          return null;
+        },
+        closest: (sel) => {
+          if (sel === '.image-card' && el.className.split(/\s+/).includes('image-card')) return el;
+          return el.parentNode ? el.parentNode.closest(sel) : null;
+        }
+      };
+      return el;
+    };
+
+    const runScenario = async ({ navigatorMock, fetchMock }) => {
+      const docListeners = {};
+      const card = makeElement('article');
+      card.className = 'image-card image-card--horizontal';
+      const btn = makeElement('button');
+      btn.className = 'image-card__share';
+      btn.setAttribute('data-image-share', '');
+      btn.setAttribute('data-share-image', '/assets/images/es26-hero-1-1536x864.webp');
+      btn.setAttribute('data-share-title', 'Echo Kirche – Weihnachten');
+      btn.setAttribute('data-share-text', 'Weihnachten mit Echo Kirche erleben!');
+      btn.setAttribute('data-share-url', 'https://kirche-echo.de/');
+      const status = makeElement('span');
+      status.className = 'image-card__share-status';
+      card.appendChild(btn);
+      card.appendChild(status);
+
+      const sandbox = {
+        URL,
+        File: class MockFile {
+          constructor(parts, name, opts) {
+            this.parts = parts;
+            this.name = name;
+            this.type = opts?.type || '';
+          }
+        },
+        setTimeout,
+        navigator: navigatorMock,
+        fetch: fetchMock,
+        window: { location: { href: 'https://linktree.invalid/gf/?secret=1' } },
+        document: {
+          body: makeElement('body'),
+          createElement: (t) => makeElement(t),
+          addEventListener: (ev, fn) => { docListeners[ev] = fn; }
+        }
+      };
+
+      vm.runInNewContext(shareScript, sandbox);
+      let prevented = false;
+      await docListeners.click({
+        target: { closest: (sel) => (sel === '[data-image-share]' ? btn : null) },
+        preventDefault: () => { prevented = true; }
+      });
+      await new Promise((r) => setTimeout(r, 10));
+      return { card, status, prevented };
+    };
+
+    // 1. Native share supported (iOS/Android path)
+    let sharedPayload = null;
+    let fetchCalls = 0;
+    const nativeRes = await runScenario({
+      navigatorMock: {
+        canShare: () => true,
+        share: async (p) => { sharedPayload = p; }
+      },
+      fetchMock: async () => {
+        fetchCalls += 1;
+        return { ok: true, blob: async () => ({ type: 'image/webp' }) };
+      }
+    });
+    assert.strictEqual(nativeRes.prevented, true);
+    assert.strictEqual(fetchCalls, 1);
+    assert.ok(sharedPayload);
+    assert.strictEqual(sharedPayload.files.length, 1);
+    assert.strictEqual(sharedPayload.files[0].type, 'image/webp');
+    assert.strictEqual(sharedPayload.title, 'Echo Kirche – Weihnachten');
+    assert.strictEqual(sharedPayload.text, 'Weihnachten mit Echo Kirche erleben!');
+    assert.strictEqual(sharedPayload.url, 'https://kirche-echo.de/');
+
+    // 2. AbortError handled silently (no fallback opened)
+    const abortRes = await runScenario({
+      navigatorMock: {
+        canShare: () => true,
+        share: async () => { const e = new Error('cancelled'); e.name = 'AbortError'; throw e; }
+      },
+      fetchMock: async () => ({ ok: true, blob: async () => ({ type: 'image/webp' }) })
+    });
+    assert.strictEqual(abortRes.card.querySelector('.image-card__share-fallback'), null);
+
+    // 3. Unsupported browser fallback (desktop) -> download + copy with preferred URL only
+    let copiedText = '';
+    const fallbackRes = await runScenario({
+      navigatorMock: {
+        clipboard: { writeText: async (t) => { copiedText = t; } }
+      },
+      fetchMock: async () => { throw new Error('should not fetch'); }
+    });
+    const fallbackPanel = fallbackRes.card.querySelector('.image-card__share-fallback');
+    assert.ok(fallbackPanel, 'Fallback panel must render when Web Share is unsupported');
+    const downloadLink = fallbackPanel.children.find((c) => c.tagName === 'A');
+    assert.strictEqual(downloadLink.getAttribute('href'), '/assets/images/es26-hero-1-1536x864.webp');
+    assert.ok(downloadLink.hasAttribute('download'));
+    const copyBtn = fallbackPanel.children.find((c) => c.tagName === 'BUTTON' && c.textContent.includes('kopieren'));
+    await copyBtn.dispatchClick();
+    assert.match(copiedText, /https:\/\/kirche-echo\.de\//);
+    assert.doesNotMatch(copiedText, /linktree\.invalid/);
+  });
+
+  test('storyblok/components.json and content.schema.json validate share and glow fields', async () => {
+    const componentsJson = JSON.parse(fs.readFileSync(path.resolve('storyblok/components.json'), 'utf8'));
+    for (const compName of ['image_card_horizontal', 'image_card_vertical']) {
+      const comp = componentsJson.components.find((c) => c.name === compName);
+      assert.ok(comp, `${compName} must exist in storyblok/components.json`);
+      for (const field of ['share_enabled', 'meta_text_heading', 'meta_text_body', 'meta_text_link', 'glow']) {
+        assert.ok(comp.schema[field], `${compName} must define ${field}`);
+      }
+      assert.strictEqual(comp.schema.share_enabled.default_value, false);
+      assert.strictEqual(comp.schema.glow.default_value, false);
+      assert.strictEqual(comp.schema.meta_text_link.default_value, 'https://kirche-echo.de/');
+    }
+
+    const Ajv2020 = (await import('ajv/dist/2020.js')).default;
+    const addFormats = (await import('ajv-formats')).default;
+    const schema = JSON.parse(fs.readFileSync(path.resolve('content.schema.json'), 'utf8'));
+    const ajv = new Ajv2020({ allErrors: true });
+    addFormats(ajv);
+    const validate = ajv.compile(schema);
+
+    const validDoc = {
+      schemaVersion: 1,
+      profile: { name: 'Echo Kirche' },
+      links: [
+        {
+          id: 'xmas-card',
+          type: 'image-vertical',
+          url: 'https://kirche-echo.de/',
+          imageUrl: '/assets/images/echo-home-helmstedt-803x1024.webp',
+          share_enabled: true,
+          meta_text_heading: 'Echo Kirche – Weihnachten',
+          meta_text_body: 'Weihnachten mit Echo Kirche erleben!',
+          meta_text_link: 'https://kirche-echo.de/',
+          glow: true
+        }
+      ]
+    };
+    assert.strictEqual(validate(validDoc), true, JSON.stringify(validate.errors));
+
+    const invalidShareUrlDoc = structuredClone(validDoc);
+    invalidShareUrlDoc.links[0].meta_text_link = 'javascript:alert(1)';
+    assert.strictEqual(validate(invalidShareUrlDoc), false, 'Schema must reject unsafe meta_text_link');
+  });
+
+  test('netlify.toml and _headers permit same-origin web-share=(self) in Permissions-Policy', () => {
+    const netlifyToml = fs.readFileSync(path.resolve('netlify.toml'), 'utf8');
+    const headersFile = fs.readFileSync(path.resolve('_headers'), 'utf8');
+    const builtHeaders = fs.readFileSync(path.resolve('_site/_headers'), 'utf8');
+    assert.match(netlifyToml, /web-share=\(self\)/);
+    assert.match(headersFile, /web-share=\(self\)/);
+    assert.match(builtHeaders, /web-share=\(self\)/);
+  });
+
   test('LinkButton and FaIcon support any Font Awesome icons (fa-*, raw SVG, standard names, and fallback)', async () => {
     const nunjucks = (await import('nunjucks')).default;
     const env = nunjucks.configure(path.resolve('src/_includes'), { autoescape: true });

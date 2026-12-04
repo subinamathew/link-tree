@@ -13,6 +13,20 @@ export function isSafeUrl(url) {
   return true;
 }
 
+export function resolveAbsoluteHttpsUrl(val, fallback = 'https://kirche-echo.de/') {
+  const candidate = resolveStoryblokUrl(val);
+  if (!candidate || candidate === '#') return fallback;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    // Invalid or relative URL falls back to verified organization domain
+  }
+  return fallback;
+}
+
 export function resolveStoryblokUrl(val) {
   if (!val) return '#';
   let url = '';

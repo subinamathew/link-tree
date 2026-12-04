@@ -329,5 +329,18 @@ describe('Component State Changes & CSS Verification', () => {
     assert.match(css, /h1,[^}]*font-family:\s*var\(--font-heading\)/, 'Headings must use var(--font-heading)');
     assert.match(css, /body\{[^}]*font-family:\s*var\(--font-body/, 'Body text must use var(--font-body)');
   });
+
+  test('ImageCard share button, focus-visible, and optional glow respect reduced-motion and high-contrast modes', () => {
+    assert.match(css, /\.image-card__link:focus-visible/, 'ImageCard link must define :focus-visible');
+    assert.match(css, /\.image-card__share\b/, 'ImageCard share button styles must exist');
+    assert.match(css, /\.image-card__share:focus-visible/, 'ImageCard share button must define :focus-visible');
+    assert.match(css, /\.image-card--glow::before/, 'ImageCard glow pseudo-element must exist');
+    assert.match(css, /@keyframes\s+image-card-glow/, 'ImageCard glow keyframe animation must exist');
+    assert.match(css, /@keyframes\s+image-card-snow-burst/, 'ImageCard share snow-burst keyframe animation must exist');
+    assert.match(css, /\.image-card__share-flake/, 'ImageCard share snow-burst particle styles must exist');
+    assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[^}]*\.image-card--glow::before\{[^}]*animation:\s*none/, 'Reduced motion must disable glow animation');
+    assert.match(css, /\[data-contrast=["']?black-on-white["']?\]\s+\.image-card--glow::before/, 'High contrast black-on-white must disable decorative glow');
+    assert.match(css, /\[data-contrast=["']?white-on-black["']?\]\s+\.image-card--glow::before/, 'High contrast white-on-black must disable decorative glow');
+  });
 });
 
