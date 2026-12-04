@@ -25,6 +25,11 @@ function mapImageCardItem(item, component, defaultWidth, defaultHeight, displayI
           height: item.image?.height || defaultHeight,
         },
     image_url: item.imageUrl || item.image_url || '',
+    share_enabled: Boolean(item.share_enabled ?? item.shareEnabled ?? false),
+    meta_text_heading: item.meta_text_heading ?? item.metaTextHeading ?? '',
+    meta_text_body: item.meta_text_body ?? item.metaTextBody ?? '',
+    meta_text_link: item.meta_text_link ?? item.metaTextLink ?? '',
+    glow: Boolean(item.glow ?? false),
     show_on: item.showOn || [],
     hide_on: item.hideOn || [],
   };

@@ -277,6 +277,12 @@ A landscape media card with a 16:9 preview image, title, and interactive arrow b
   - `url` (Text, Required): Target link.
   - `image` (Asset, Optional): Storyblok image (16:9, recommended size: `1200x675` or `1280x720` px). **Takes precedence** over `image_url` if both are filled.
   - `image_url` (Text, Optional): Fallback direct image link URL or local path (e.g., `https://...` or `/assets/images/...`). Used when no Storyblok `image` is set.
+  - `glow` (Boolean, Default: `false`, Label: *Enable animated glow*): Independently adds a soft animated Echo brand gradient glow around the card border.
+  - **Sharing tab**:
+    - `share_enabled` (Boolean, Default: `false`, Label: *Enable image sharing*): Reveals the **Bild teilen** button on the card.
+    - `meta_text_heading` (Text, Default: `Echo Kirche – Weihnachten`, Label: *Share text heading*): Title passed to the native share sheet.
+    - `meta_text_body` (Textarea, Default: `Weihnachten mit Echo Kirche erleben!`, Label: *Share text body*): Message text passed to the native share sheet.
+    - `meta_text_link` (Text, Default: `https://kirche-echo.de/`, Label: *Preferred share URL*): Absolute `https://` URL shared instead of the Link-Tree page URL.
   - `display_in_default` (Boolean, Default: `true`): Set to `true` to display on the default page (`/`). Set to `false` to hide on default and use only on custom surfaces.
   - `show_on` / `hide_on` (Multi-select, Optional): Surface filtering.
 
@@ -291,8 +297,23 @@ A portrait media card with a 3:4 image ratio. Great for event flyers and speaker
   - `url` (Text, Required): Destination web address.
   - `image` (Asset, Optional): Storyblok portrait image (3:4, recommended: `900x1200` px). **Takes precedence** over `image_url` if both are filled.
   - `image_url` (Text, Optional): Fallback direct image link URL or local path (e.g., `https://...` or `/assets/images/...`). Used when no Storyblok `image` is set.
+  - `glow` (Boolean, Default: `false`, Label: *Enable animated glow*): Independently adds a soft animated Echo brand gradient glow around the card border.
+  - **Sharing tab**:
+    - `share_enabled` (Boolean, Default: `false`, Label: *Enable image sharing*): Reveals the **Bild teilen** button on the card.
+    - `meta_text_heading` (Text, Default: `Echo Kirche – Weihnachten`, Label: *Share text heading*): Title passed to the native share sheet.
+    - `meta_text_body` (Textarea, Default: `Weihnachten mit Echo Kirche erleben!`, Label: *Share text body*): Message text passed to the native share sheet.
+    - `meta_text_link` (Text, Default: `https://kirche-echo.de/`, Label: *Preferred share URL*): Absolute `https://` URL shared instead of the Link-Tree page URL.
   - `display_in_default` (Boolean, Default: `true`): Set to `true` to display on the default page (`/`). Set to `false` to hide on default and use only on custom surfaces.
   - `show_on` / `hide_on` (Multi-select, Optional): Surface filtering.
+
+#### Editor Step-by-Step: Enabling Image Sharing & Glow
+1. Open a `link_page` story in the **Storyblok Visual Editor**.
+2. Add or select **Image Card (Horizontal 16:9)** (`image_card_horizontal`) or **Image Card (Vertical 3:4)** (`image_card_vertical`).
+3. Set the normal card `url` and `image` (or `image_url`) as before.
+4. Open the **Sharing** tab and switch **Enable image sharing** (`share_enabled`) **On** to reveal the **Bild teilen** button; switch it **Off** to remove the button.
+5. Set **Share text heading** (`meta_text_heading`), **Share text body** (`meta_text_body`), and **Preferred share URL** (`meta_text_link`). Note: `meta_text_link` replaces the Link-Tree URL in native sharing and copy/link fallbacks and must be a real, published `https://` destination.
+6. Independently switch **Enable animated glow** (`glow`) **On** or **Off**.
+7. **Save / Publish** the story and trigger the site's rebuild workflow. To sync component schema changes to a Storyblok space when Storyblok CLI credentials are configured, run `npm run storyblok:push` (do not commit credentials).
 
 ---
 
@@ -537,6 +558,12 @@ Eine Bildkarte im 16:9 Querformat mit Bild, Titel und einem runden Pfeil-Button.
   - `url` (Text, Pflicht): Ziel-Link.
   - `image` (Datei / Asset, Optional): Storyblok-Bild im 16:9-Format hochladen (Empfohlene Größe: `1200x675` oder `1280x720` Pixel). **Hat Vorrang** vor `image_url`, falls beide ausgefüllt sind.
   - `image_url` (Text, Optional): Alternativer direkter Bild-Link/URL oder lokaler Pfad (z. B. `https://...` oder `/assets/images/...`), falls kein Storyblok-Bild gesetzt ist.
+  - `glow` (Schalter/Boolean, Standard: `false`, Label: *Enable animated glow*): Fügt unabhängig vom Teilen einen sanften animierten Echo-Farbverlauf um den Kartenrahmen hinzu.
+  - **Tab „Sharing“**:
+    - `share_enabled` (Schalter/Boolean, Standard: `false`, Label: *Enable image sharing*): Blendet den **Bild teilen**-Button ein oder aus.
+    - `meta_text_heading` (Text, Standard: `Echo Kirche – Weihnachten`, Label: *Share text heading*): Titel für das native Teilen-Menü.
+    - `meta_text_body` (Textarea, Standard: `Weihnachten mit Echo Kirche erleben!`, Label: *Share text body*): Begleittext für das native Teilen-Menü.
+    - `meta_text_link` (Text, Standard: `https://kirche-echo.de/`, Label: *Preferred share URL*): Absolute `https://`-Ziel-URL, die anstelle der Link-Tree-Seiten-URL geteilt wird.
   - `display_in_default` (Schalter/Boolean, Standard: `true`): Auf `true` setzen für Hauptseite (`/`), auf `false` nur für Unterseiten.
   - `show_on` / `hide_on` (Mehrfachauswahl, Optional): Standort-Filter.
 
@@ -551,8 +578,23 @@ Eine Bildkarte im 3:4 Hochformat. Ideal für Flyer, Plakate oder Personen-Vorste
   - `url` (Text, Pflicht): Ziel-Link.
   - `image` (Datei / Asset, Optional): Storyblok-Hochformat-Bild hochladen (Empfohlene Größe: `900x1200` Pixel). **Hat Vorrang** vor `image_url`, falls beide ausgefüllt sind.
   - `image_url` (Text, Optional): Alternativer direkter Bild-Link/URL oder lokaler Pfad (z. B. `https://...` oder `/assets/images/...`), falls kein Storyblok-Bild gesetzt ist.
+  - `glow` (Schalter/Boolean, Standard: `false`, Label: *Enable animated glow*): Fügt unabhängig vom Teilen einen sanften animierten Echo-Farbverlauf um den Kartenrahmen hinzu.
+  - **Tab „Sharing“**:
+    - `share_enabled` (Schalter/Boolean, Standard: `false`, Label: *Enable image sharing*): Blendet den **Bild teilen**-Button ein oder aus.
+    - `meta_text_heading` (Text, Standard: `Echo Kirche – Weihnachten`, Label: *Share text heading*): Titel für das native Teilen-Menü.
+    - `meta_text_body` (Textarea, Standard: `Weihnachten mit Echo Kirche erleben!`, Label: *Share text body*): Begleittext für das native Teilen-Menü.
+    - `meta_text_link` (Text, Standard: `https://kirche-echo.de/`, Label: *Preferred share URL*): Absolute `https://`-Ziel-URL, die anstelle der Link-Tree-Seiten-URL geteilt wird.
   - `display_in_default` (Schalter/Boolean, Standard: `true`): Auf `true` setzen für Hauptseite (`/`), auf `false` nur für Unterseiten.
   - `show_on` / `hide_on` (Mehrfachauswahl, Optional): Standort-Filter.
+
+#### Anleitung für Redakteure: Bild-Teilen & Glow aktivieren
+1. Öffne eine `link_page`-Story im **Storyblok Visual Editor**.
+2. Füge **Image Card (Horizontal 16:9)** oder **Image Card (Vertical 3:4)** hinzu oder wähle eine bestehende Karte aus.
+3. Lege `url` und `image` (oder `image_url`) wie gewohnt fest.
+4. Wechsle in den Tab **Sharing** und schalte **Enable image sharing** (`share_enabled`) auf **On**, um den Button **Bild teilen** anzuzeigen (oder auf **Off**, um ihn zu entfernen).
+5. Fülle **Share text heading**, **Share text body** und **Preferred share URL** aus. Hinweis: Die bevorzugte URL ersetzt im Teilen-/Kopier-Fallback die Link-Tree-URL und muss auf eine veröffentlichte `https://`-Seite zeigen.
+6. Schalte **Enable animated glow** (`glow`) unabhängig davon auf **On** oder **Off**.
+7. **Speichere / Veröffentliche** die Story und starte den Build-Workflow. Um Schema-Änderungen mit einem Storyblok-Space abzugleichen (sofern CLI-Zugangsdaten vorhanden sind), nutze `npm run storyblok:push`.
 
 ---
 

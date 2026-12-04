@@ -500,6 +500,11 @@ A landscape media card with a 16:9 image, headline, and interactive arrow button
 | `url` | Destination URL | Target web address. | `Link` or `Text` | None | **Yes** | e.g. `https://kirche-echo.de/predigten`. |
 | `image` | Storyblok Image | Landscape Storyblok image asset (takes precedence over `image_url`). | `Asset` (Images) | None | No | Recommended: 1200×675 px or 1280×720 px. |
 | `image_url` | Image URL | Fallback image URL or path when no Storyblok image is uploaded. | `Text` | None | No | e.g. `https://...` or `/assets/images/...`. |
+| `glow` | Enable animated glow | Independently adds a soft animated Echo gradient glow around the card border. | `Boolean` | `false` | No | Optional highlight effect. |
+| `share_enabled` | Enable image sharing | Reveals the **Bild teilen** button on the card. | `Boolean` | `false` | No | Located in the **Sharing** tab. |
+| `meta_text_heading` | Share text heading | Share sheet title (applies when sharing is enabled). | `Text` | `Echo Kirche – Weihnachten` | No | Located in the **Sharing** tab. |
+| `meta_text_body` | Share text body | Share sheet message text (applies when sharing is enabled). | `Textarea` | `Weihnachten mit Echo Kirche erleben!` | No | Located in the **Sharing** tab. |
+| `meta_text_link` | Preferred share URL | Absolute `https://` URL shared instead of the Link-Tree URL. | `Text` | `https://kirche-echo.de/` | No | Located in the **Sharing** tab. |
 | `display_in_default` | Display on Default | Controls visibility on the main landing page (`/`). | `Boolean` | `true` | No | Set to `false` if image is for a specific city only. |
 | `show_on` | Show On | Surface allowlist. | `Multi-Option` | `[]` | No | Source: `surfaces` datasource. |
 | `hide_on` | Hide On | Surface blocklist. | `Multi-Option` | `[]` | No | Source: `surfaces` datasource. |
@@ -522,6 +527,11 @@ A portrait media card in 3:4 aspect ratio. Perfect for event posters, flyers, or
 | `url` | Destination URL | Target address. | `Link` or `Text` | None | **Yes** | e.g. `https://kirche-echo.de/events`. |
 | `image` | Storyblok Image | Portrait Storyblok flyer asset (takes precedence over `image_url`). | `Asset` (Images) | None | No | Recommended: 900×1200 px. |
 | `image_url` | Image URL | Fallback image URL or path when no Storyblok image is uploaded. | `Text` | None | No | e.g. `https://...` or `/assets/images/...`. |
+| `glow` | Enable animated glow | Independently adds a soft animated Echo gradient glow around the card border. | `Boolean` | `false` | No | Optional highlight effect. |
+| `share_enabled` | Enable image sharing | Reveals the **Bild teilen** button on the card. | `Boolean` | `false` | No | Located in the **Sharing** tab. |
+| `meta_text_heading` | Share text heading | Share sheet title (applies when sharing is enabled). | `Text` | `Echo Kirche – Weihnachten` | No | Located in the **Sharing** tab. |
+| `meta_text_body` | Share text body | Share sheet message text (applies when sharing is enabled). | `Textarea` | `Weihnachten mit Echo Kirche erleben!` | No | Located in the **Sharing** tab. |
+| `meta_text_link` | Preferred share URL | Absolute `https://` URL shared instead of the Link-Tree URL. | `Text` | `https://kirche-echo.de/` | No | Located in the **Sharing** tab. |
 | `display_in_default` | Display on Default | Controls visibility on the main landing page (`/`). | `Boolean` | `true` | No | Default `true`. |
 | `show_on` | Show On | Surface allowlist. | `Multi-Option` | `[]` | No | Source: `surfaces` datasource. |
 | `hide_on` | Hide On | Surface blocklist. | `Multi-Option` | `[]` | No | Source: `surfaces` datasource. |

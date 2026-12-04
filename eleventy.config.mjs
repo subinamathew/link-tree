@@ -1,4 +1,4 @@
-import { resolveStoryblokUrl } from './src/utils/storyblok-url.js';
+import { resolveStoryblokUrl, resolveAbsoluteHttpsUrl } from './src/utils/storyblok-url.js';
 
 // Surface route aliases mapping (e.g. gf -> gifhorn, wob -> wolfsburg)
 export const SURFACE_ALIASES = { gf: 'gifhorn', wob: 'wolfsburg', he: 'helmstedt', ig: 'instagram' };
@@ -61,6 +61,9 @@ export default function (eleventyConfig) {
 
   // Resolve Storyblok URLs (handles both plain strings and Storyblok multilink/link objects)
   eleventyConfig.addFilter('resolveUrl', resolveStoryblokUrl);
+
+  // Resolve absolute https:// URLs (for preferred share URLs; never falls back to relative or current page)
+  eleventyConfig.addFilter('resolveHttpsUrl', resolveAbsoluteHttpsUrl);
 
   const VALID_THEMES = ['light', 'white', 'pale', 'warm', 'soft', 'dark', 'teal', 'lavender'];
   const VALID_SURFACES = ['default', 'gifhorn', 'wolfsburg', 'helmstedt', 'instagram', 'all'];

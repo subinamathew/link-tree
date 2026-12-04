@@ -189,7 +189,26 @@
         },
         "image": { "$ref": "#/$defs/imageProp" },
         "imageUrl": { "$ref": "#/$defs/imageUrlProp" },
-        "image_url": { "$ref": "#/$defs/imageUrlProp" }
+        "image_url": { "$ref": "#/$defs/imageUrlProp" },
+        "share_enabled": { "type": "boolean" },
+        "shareEnabled": { "type": "boolean" },
+        "meta_text_heading": { "type": "string", "maxLength": 200 },
+        "metaTextHeading": { "type": "string", "maxLength": 200 },
+        "meta_text_body": { "type": "string", "maxLength": 1000 },
+        "metaTextBody": { "type": "string", "maxLength": 1000 },
+        "meta_text_link": {
+          "oneOf": [
+            { "$ref": "#/$defs/safeUrl" },
+            { "type": "string", "maxLength": 0 }
+          ]
+        },
+        "metaTextLink": {
+          "oneOf": [
+            { "$ref": "#/$defs/safeUrl" },
+            { "type": "string", "maxLength": 0 }
+          ]
+        },
+        "glow": { "type": "boolean" }
       }
     },
     "imageVertical": {
@@ -219,7 +238,26 @@
         },
         "image": { "$ref": "#/$defs/imageProp" },
         "imageUrl": { "$ref": "#/$defs/imageUrlProp" },
-        "image_url": { "$ref": "#/$defs/imageUrlProp" }
+        "image_url": { "$ref": "#/$defs/imageUrlProp" },
+        "share_enabled": { "type": "boolean" },
+        "shareEnabled": { "type": "boolean" },
+        "meta_text_heading": { "type": "string", "maxLength": 200 },
+        "metaTextHeading": { "type": "string", "maxLength": 200 },
+        "meta_text_body": { "type": "string", "maxLength": 1000 },
+        "metaTextBody": { "type": "string", "maxLength": 1000 },
+        "meta_text_link": {
+          "oneOf": [
+            { "$ref": "#/$defs/safeUrl" },
+            { "type": "string", "maxLength": 0 }
+          ]
+        },
+        "metaTextLink": {
+          "oneOf": [
+            { "$ref": "#/$defs/safeUrl" },
+            { "type": "string", "maxLength": 0 }
+          ]
+        },
+        "glow": { "type": "boolean" }
       }
     },
     "videoLink": {

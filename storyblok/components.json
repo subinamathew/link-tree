@@ -202,6 +202,51 @@
           "pos": 6,
           "source": "internal",
           "datasource_slug": "surfaces"
+        },
+        "glow": {
+          "type": "boolean",
+          "pos": 7,
+          "default_value": false,
+          "display_name": "Enable animated glow",
+          "description": "Adds a soft animated gradient glow around the card border (independent of sharing)."
+        },
+        "share_enabled": {
+          "type": "boolean",
+          "pos": 8,
+          "default_value": false,
+          "display_name": "Enable image sharing",
+          "description": "Shows a Share button on the card to share the displayed image via the native share sheet."
+        },
+        "meta_text_heading": {
+          "type": "text",
+          "pos": 9,
+          "default_value": "Echo Kirche – Weihnachten",
+          "display_name": "Share text heading",
+          "description": "Applies only when Enable image sharing is On. Title passed to the native share sheet."
+        },
+        "meta_text_body": {
+          "type": "textarea",
+          "pos": 10,
+          "default_value": "Weihnachten mit Echo Kirche erleben!",
+          "display_name": "Share text body",
+          "description": "Applies only when Enable image sharing is On. Message text passed to the native share sheet."
+        },
+        "meta_text_link": {
+          "type": "text",
+          "pos": 11,
+          "default_value": "https://kirche-echo.de/",
+          "display_name": "Preferred share URL",
+          "description": "Applies only when Enable image sharing is On. Absolute https:// URL shared instead of the Link-Tree page URL."
+        },
+        "tab-sharing": {
+          "type": "tab",
+          "display_name": "Sharing",
+          "keys": [
+            "share_enabled",
+            "meta_text_heading",
+            "meta_text_body",
+            "meta_text_link"
+          ]
         }
       }
     },
@@ -255,6 +300,51 @@
           "pos": 6,
           "source": "internal",
           "datasource_slug": "surfaces"
+        },
+        "glow": {
+          "type": "boolean",
+          "pos": 7,
+          "default_value": false,
+          "display_name": "Enable animated glow",
+          "description": "Adds a soft animated gradient glow around the card border (independent of sharing)."
+        },
+        "share_enabled": {
+          "type": "boolean",
+          "pos": 8,
+          "default_value": false,
+          "display_name": "Enable image sharing",
+          "description": "Shows a Share button on the card to share the displayed image via the native share sheet."
+        },
+        "meta_text_heading": {
+          "type": "text",
+          "pos": 9,
+          "default_value": "Echo Kirche – Weihnachten",
+          "display_name": "Share text heading",
+          "description": "Applies only when Enable image sharing is On. Title passed to the native share sheet."
+        },
+        "meta_text_body": {
+          "type": "textarea",
+          "pos": 10,
+          "default_value": "Weihnachten mit Echo Kirche erleben!",
+          "display_name": "Share text body",
+          "description": "Applies only when Enable image sharing is On. Message text passed to the native share sheet."
+        },
+        "meta_text_link": {
+          "type": "text",
+          "pos": 11,
+          "default_value": "https://kirche-echo.de/",
+          "display_name": "Preferred share URL",
+          "description": "Applies only when Enable image sharing is On. Absolute https:// URL shared instead of the Link-Tree page URL."
+        },
+        "tab-sharing": {
+          "type": "tab",
+          "display_name": "Sharing",
+          "keys": [
+            "share_enabled",
+            "meta_text_heading",
+            "meta_text_body",
+            "meta_text_link"
+          ]
         }
       }
     },

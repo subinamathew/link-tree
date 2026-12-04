@@ -197,6 +197,11 @@ A flexible, pure-CSS collapsible interactive accordion drawer powered by native 
 | `url` | Text / Multilink | Yes | Safe destination URL. |
 | `image` | Asset / String Link | No* | Storyblok image asset (WebP, 16:9 ratio, max 1900px, max 400 KB) or local/structured asset. **Takes precedence** over `image_url` / `imageUrl` if both are set. |
 | `image_url` / `imageUrl` | Text (URL / Path) | No* | Fallback direct image URL or local asset path (e.g., `https://...` or `/assets/images/...`). Used when `image` is empty. At least one of `image` or `image_url` (`imageUrl`) should be set. |
+| `glow` | Boolean | No | Independent animated gradient border glow (`false` by default). |
+| `share_enabled` / `shareEnabled` | Boolean | No | Opt-in image share button (`Bild teilen`). Default: `false`. |
+| `meta_text_heading` / `metaTextHeading` | Text | No | Share sheet title when sharing is enabled. Default: `"Echo Kirche – Weihnachten"`. |
+| `meta_text_body` / `metaTextBody` | Textarea | No | Share sheet body text when sharing is enabled. Default: `"Weihnachten mit Echo Kirche erleben!"`. |
+| `meta_text_link` / `metaTextLink` | Text (`https://` URL) | No | Preferred share URL (replaces Link-Tree URL in native share/copy fallback). Default: `"https://kirche-echo.de/"`. |
 | `display_in_default` | Boolean | No | Tier 1 curation flag. Default: `true`. |
 | `show_on` / `hide_on` | Multi-select | No | Tier 2 surface filters. |
 
@@ -212,6 +217,11 @@ A flexible, pure-CSS collapsible interactive accordion drawer powered by native 
 | `url` | Text / Multilink | Yes | Safe destination URL. |
 | `image` | Asset / String Link | No* | Storyblok image asset (WebP, 3:4 ratio, max 1400px, max 400 KB) or local/structured asset. **Takes precedence** over `image_url` / `imageUrl` if both are set. |
 | `image_url` / `imageUrl` | Text (URL / Path) | No* | Fallback direct image URL or local asset path (e.g., `https://...` or `/assets/images/...`). Used when `image` is empty. At least one of `image` or `image_url` (`imageUrl`) should be set. |
+| `glow` | Boolean | No | Independent animated gradient border glow (`false` by default). |
+| `share_enabled` / `shareEnabled` | Boolean | No | Opt-in image share button (`Bild teilen`). Default: `false`. |
+| `meta_text_heading` / `metaTextHeading` | Text | No | Share sheet title when sharing is enabled. Default: `"Echo Kirche – Weihnachten"`. |
+| `meta_text_body` / `metaTextBody` | Textarea | No | Share sheet body text when sharing is enabled. Default: `"Weihnachten mit Echo Kirche erleben!"`. |
+| `meta_text_link` / `metaTextLink` | Text (`https://` URL) | No | Preferred share URL (replaces Link-Tree URL in native share/copy fallback). Default: `"https://kirche-echo.de/"`. |
 | `display_in_default` | Boolean | No | Tier 1 curation flag. Default: `true`. |
 | `show_on` / `hide_on` | Multi-select | No | Tier 2 surface filters. |
 
