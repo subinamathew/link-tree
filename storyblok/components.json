@@ -74,9 +74,18 @@
             "accordion_buttons"
           ]
         },
-        "footer": {
+        "christmas": {
           "type": "bloks",
           "pos": 5,
+          "maximum": 1,
+          "restrict_components": true,
+          "component_whitelist": [
+            "christmas_tree"
+          ]
+        },
+        "footer": {
+          "type": "bloks",
+          "pos": 6,
           "maximum": 1,
           "restrict_components": true,
           "component_whitelist": [
@@ -1163,6 +1172,28 @@
           "type": "text",
           "pos": 11,
           "description": "Bank transfer payment reference (Verwendungszweck)"
+        }
+      }
+    },
+    {
+      "name": "christmas_tree",
+      "display_name": "Christmas Tree",
+      "is_root": false,
+      "is_nestable": true,
+      "schema": {
+        "enabled": {
+          "type": "boolean",
+          "pos": 0,
+          "default_value": false,
+          "display_name": "Show Christmas tree",
+          "description": "Enable the decorative animated Christmas tree before the footer"
+        },
+        "snow": {
+          "type": "boolean",
+          "pos": 1,
+          "default_value": false,
+          "display_name": "Show falling snow",
+          "description": "Enable optional falling snowflake overlay when the Christmas tree is shown"
         }
       }
     }

@@ -1,0 +1,71 @@
+{#
+  ChristmasTree.njk
+  Optional decorative animated Christmas tree rendered before the footer.
+  Inspired by Uwe Chardon's CodePen: https://codepen.io/uchardon/pen/ExvBBpL
+  Pure CSS + SVG with staggered --no custom properties; zero runtime JS.
+#}
+{% if christmasBlok and christmasBlok.enabled === true %}
+<div class="christmas-tree"{% if christmasBlok._editable %} {{ christmasBlok | storyblokEditable | safe }}{% endif %}>
+  <svg class="christmas-tree__svg" viewBox="0 0 240 280" aria-hidden="true" focusable="false">
+    {# Top star #}
+    <path class="christmas-tree__top-star" d="M120 12 L124.5 24.5 L138 25 L127.5 33.5 L131 46.5 L120 39 L109 46.5 L112.5 33.5 L102 25 L115.5 24.5 Z" />
+
+    {# Staggered star/particle paths forming the tree silhouette #}
+    {% set stars = [
+      { no: 0,  x: 120, y: 52,  s: 1.0 },
+      { no: 1,  x: 108, y: 68,  s: 0.85 },
+      { no: 2,  x: 132, y: 68,  s: 0.85 },
+      { no: 3,  x: 98,  y: 86,  s: 0.9 },
+      { no: 4,  x: 120, y: 84,  s: 1.05 },
+      { no: 5,  x: 142, y: 86,  s: 0.9 },
+      { no: 6,  x: 88,  y: 106, s: 0.85 },
+      { no: 7,  x: 110, y: 104, s: 0.95 },
+      { no: 8,  x: 130, y: 104, s: 0.95 },
+      { no: 9,  x: 152, y: 106, s: 0.85 },
+      { no: 10, x: 78,  y: 128, s: 0.9 },
+      { no: 11, x: 100, y: 126, s: 1.0 },
+      { no: 12, x: 120, y: 124, s: 1.1 },
+      { no: 13, x: 140, y: 126, s: 1.0 },
+      { no: 14, x: 162, y: 128, s: 0.9 },
+      { no: 15, x: 66,  y: 152, s: 0.9 },
+      { no: 16, x: 92,  y: 150, s: 1.05 },
+      { no: 17, x: 120, y: 148, s: 1.0 },
+      { no: 18, x: 148, y: 150, s: 1.05 },
+      { no: 19, x: 174, y: 152, s: 0.9 },
+      { no: 20, x: 54,  y: 178, s: 0.95 },
+      { no: 21, x: 82,  y: 176, s: 1.0 },
+      { no: 22, x: 108, y: 174, s: 1.1 },
+      { no: 23, x: 132, y: 174, s: 1.1 },
+      { no: 24, x: 158, y: 176, s: 1.0 },
+      { no: 25, x: 186, y: 178, s: 0.95 },
+      { no: 26, x: 44,  y: 204, s: 1.0 },
+      { no: 27, x: 74,  y: 202, s: 1.05 },
+      { no: 28, x: 104, y: 200, s: 1.0 },
+      { no: 29, x: 136, y: 200, s: 1.0 },
+      { no: 30, x: 166, y: 202, s: 1.05 },
+      { no: 31, x: 196, y: 204, s: 1.0 }
+    ] %}
+    {% for star in stars %}
+    <path
+      class="christmas-tree__star"
+      style="--no: {{ star.no }};"
+      transform="translate({{ star.x }}, {{ star.y }}) scale({{ star.s }})"
+      d="M0 -7 L1.9 -2.2 L7 -1.8 L3.1 1.6 L4.3 6.6 L0 3.9 L-4.3 6.6 L-3.1 1.6 L-7 -1.8 L-1.9 -2.2 Z"
+    />
+    {% endfor %}
+
+    {# Tree trunk #}
+    <rect class="christmas-tree__trunk" x="108" y="218" width="24" height="36" rx="4" />
+  </svg>
+
+  {% if christmasBlok.snow === true %}
+  <div class="christmas-tree__snowflakes" aria-hidden="true">
+    {% for i in range(0, 12) %}
+    <div class="christmas-tree__snowflake">
+      <div class="christmas-tree__snowflake-inner">❅</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}

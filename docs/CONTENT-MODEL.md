@@ -357,3 +357,15 @@ All `show_on` and `hide_on` multi-select fields in `storyblok/components.json` a
 - **Editor Display Name**: `Gifhorn (gf)` &mdash; displays the friendly name with short slug in parentheses.
 - **Why?**: The data pipeline (`_data/surfaces.js`, `surface-switcher.js`, `content.schema.json`) utilizes canonical city names (`gifhorn`, `wolfsburg`, `helmstedt`, `instagram`). Short abbreviations (`gf`, `wob`, `he`, `ig`) are URL routing shortcuts.
 - **Alias Tolerance**: `filterBySurface` in `eleventy.config.mjs` includes an alias map (`SURFACE_ALIASES: { gf: 'gifhorn', wob: 'wolfsburg', he: 'helmstedt', ig: 'instagram' }`) ensuring zero breaking failures if an abbreviation is ever passed in payload data.
+
+
+---
+
+## Optional Christmas Decoration (`christmas` / `christmas_tree`)
+
+- **Root `link_page.christmas`**: Optional `bloks` slot (`maximum: 1`, whitelist `["christmas_tree"]`) placed between `body` and `footer`.
+- **Offline fallback (`src/_data/site.json`)**: Optional `christmas` object (`{ "enabled": false, "snow": false }`). Defaults to off when omitted.
+- **Fields on `christmas_tree`**:
+  - `enabled` (Boolean, default `false`): Strictly controls rendering. Only `true` renders the decorative SVG Christmas tree before the footer.
+  - `snow` (Boolean, default `false`): Enables optional CSS-only falling snowflake overlay when `enabled` is `true` (automatically hidden under `prefers-reduced-motion: reduce`).
+- **Attribution**: The staggered star-reveal SVG/CSS animation is inspired by Uwe Chardon's CodePen (`https://codepen.io/uchardon/pen/ExvBBpL`).

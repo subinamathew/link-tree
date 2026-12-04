@@ -1,0 +1,186 @@
+// ChristmasTree component
+// Inspired by Uwe Chardon's CodePen: https://codepen.io/uchardon/pen/ExvBBpL
+// Scoped strictly under .christmas-tree; uses semantic tokens and respects reduced motion.
+
+.christmas-tree {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 200px;
+  margin-inline: auto;
+  margin-block: var(--space-lg, 1.5rem) var(--space-sm, 0.5rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-tree__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 220px;
+}
+
+.christmas-tree__top-star {
+  fill: var(--color-action-bg, #08415c);
+  stroke: var(--color-on-action-bg, #fefadc);
+  stroke-width: 1.5;
+  transform-origin: 120px 30px;
+  animation: christmas-tree-top-pulse 2.8s ease-in-out infinite;
+}
+
+.christmas-tree__star {
+  fill: var(--color-action-bg, #08415c);
+  opacity: 0;
+  animation: christmas-tree-star-reveal 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--no, 0) * 75ms);
+}
+
+.christmas-tree__trunk {
+  fill: var(--color-text-muted, var(--color-text, #08415c));
+  opacity: 0.75;
+}
+
+@keyframes christmas-tree-star-reveal {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  45%,
+  65% {
+    opacity: 1;
+  }
+}
+
+@keyframes christmas-tree-top-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+// Optional falling snow overlay (when snow: true)
+.christmas-tree__snowflakes {
+  pointer-events: none;
+}
+
+.christmas-tree__snowflake {
+  position: fixed;
+  top: -10%;
+  z-index: 9999;
+  color: #fff;
+  font-size: 1em;
+  font-family: Arial, sans-serif;
+  text-shadow: 0 0 5px #000;
+  user-select: none;
+  cursor: default;
+  pointer-events: none;
+  animation-name: christmas-snowflakes-shake;
+  animation-duration: 3s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+
+  &:nth-of-type(1) {
+    left: 10%;
+    animation-delay: 1s;
+    .christmas-tree__snowflake-inner { animation-delay: 1s; }
+  }
+  &:nth-of-type(2) {
+    left: 20%;
+    animation-delay: 0.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 6s; }
+  }
+  &:nth-of-type(3) {
+    left: 30%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 4s; }
+  }
+  &:nth-of-type(4) {
+    left: 40%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 2s; }
+  }
+  &:nth-of-type(5) {
+    left: 50%;
+    animation-delay: 3s;
+    .christmas-tree__snowflake-inner { animation-delay: 8s; }
+  }
+  &:nth-of-type(6) {
+    left: 60%;
+    animation-delay: 2s;
+    .christmas-tree__snowflake-inner { animation-delay: 6s; }
+  }
+  &:nth-of-type(7) {
+    left: 70%;
+    animation-delay: 1s;
+    .christmas-tree__snowflake-inner { animation-delay: 2.5s; }
+  }
+  &:nth-of-type(8) {
+    left: 80%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 1s; }
+  }
+  &:nth-of-type(9) {
+    left: 90%;
+    animation-delay: 1.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 3s; }
+  }
+  &:nth-of-type(10) {
+    left: 25%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 2s; }
+  }
+  &:nth-of-type(11) {
+    left: 65%;
+    animation-delay: 2.5s;
+    .christmas-tree__snowflake-inner { animation-delay: 4s; }
+  }
+  &:nth-of-type(12) {
+    left: 1%;
+    animation-delay: 0s;
+    .christmas-tree__snowflake-inner { animation-delay: 0s; }
+  }
+}
+
+.christmas-tree__snowflake-inner {
+  animation-duration: 10s;
+  animation-name: christmas-snowflakes-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+}
+
+@keyframes christmas-snowflakes-fall {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(110vh);
+  }
+}
+
+@keyframes christmas-snowflakes-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-tree__top-star,
+  .christmas-tree__star {
+    animation: none;
+    opacity: 1;
+  }
+
+  .christmas-tree__snowflakes {
+    display: none;
+  }
+}
