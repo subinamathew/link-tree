@@ -900,6 +900,15 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.strictEqual(validate(invalidShareUrlDoc), false, 'Schema must reject unsafe meta_text_link');
   });
 
+  test('netlify.toml and _headers permit same-origin web-share=(self) in Permissions-Policy', () => {
+    const netlifyToml = fs.readFileSync(path.resolve('netlify.toml'), 'utf8');
+    const headersFile = fs.readFileSync(path.resolve('_headers'), 'utf8');
+    const builtHeaders = fs.readFileSync(path.resolve('_site/_headers'), 'utf8');
+    assert.match(netlifyToml, /web-share=\(self\)/);
+    assert.match(headersFile, /web-share=\(self\)/);
+    assert.match(builtHeaders, /web-share=\(self\)/);
+  });
+
   test('LinkButton and FaIcon support any Font Awesome icons (fa-*, raw SVG, standard names, and fallback)', async () => {
     const nunjucks = (await import('nunjucks')).default;
     const env = nunjucks.configure(path.resolve('src/_includes'), { autoescape: true });
