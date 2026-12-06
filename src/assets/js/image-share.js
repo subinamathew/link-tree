@@ -1,47 +1,13 @@
 (()=>{const D='https://kirche-echo.de/',C=document,N=navigator,A='image-card__share-',F=new Map();
-const prep=(i,ex)=>{if(!i||F.has(i)||!N.share||!N.canShare||typeof File!=='function')return;fetch(i,{mode:'cors'}).then(r=>r.ok?r.blob():null).then(bl=>{if(bl)F.set(i,new File([bl],'echo-kirche-bild.'+ex,{type:bl.type||'image/'+ex}))}).catch(()=>{})};
-C.querySelectorAll?.('[data-image-share]').forEach(b=>{const i=b.getAttribute('data-share-image');if(i)prep(i,(i.split(/[?#]/)[0].match(/\.(png|jpe?g|svg|webp)$/i)||[,'webp'])[1].toLowerCase().replace('jpeg','jpg'))});
+const ext=i=>(i.split(/[?#]/)[0].match(/\.(png|jpe?g|svg|webp)$/i)||[,'webp'])[1].toLowerCase().replace('jpeg','jpg');
+const mk=async(i,ex)=>{if(F.has(i))return F.get(i);try{const r=await fetch(i,{mode:'cors'});if(!r.ok)return null;const bl=await r.blob(),mt=bl.type&&bl.type.startsWith('image/')?bl.type:'image/'+(ex==='jpg'?'jpeg':ex),f=new File([bl],'echo-kirche-bild.'+ex,{type:mt});F.set(i,f);return f}catch{return null}};
+const toPng=f=>{const cv=C.createElement('canvas'),cx=cv?.getContext?.('2d');if(!cx||typeof URL?.createObjectURL!=='function')return Promise.resolve(null);return new Promise(res=>{const u=URL.createObjectURL(f),img=new Image(),t=setTimeout(()=>{URL.revokeObjectURL(u);res(null)},1500);img.onload=()=>{clearTimeout(t);try{cv.width=img.naturalWidth||img.width;cv.height=img.naturalHeight||img.height;cx.drawImage(img,0,0);cv.toBlob(b=>{URL.revokeObjectURL(u);res(b?new File([b],'echo-kirche-bild.png',{type:'image/png'}):null)},'image/png')}catch{URL.revokeObjectURL(u);res(null)}};img.onerror=()=>{clearTimeout(t);URL.revokeObjectURL(u);res(null)};img.src=u})};
+if(N.share&&N.canShare&&typeof File==='function')C.querySelectorAll?.('[data-image-share]').forEach(b=>{const i=b.getAttribute('data-share-image');if(i)mk(i,ext(i))});
 const u=s=>{try{const p=new URL((s||'').trim());return p.protocol==='https:'?p.toString():D}catch{return D}};
 const st=(c,x)=>{const e=c.querySelector('.'+A+'status');if(e)e.textContent=x};
-const fb=(c,d,msg,i)=>{
-  let p=c.querySelector('.'+A+'fallback');
-  if(!p){
-    p=C.createElement('div');
-    p.className=A+'fallback';
-    const a=C.createElement('a');
-    a.className=A+'action';
-    a.setAttribute('href',i);
-    a.setAttribute('download','');
-    a.textContent='Bild speichern';
-    const cp=C.createElement('button');
-    cp.type='button';
-    cp.className=A+'action';
-    cp.setAttribute('data-copy-text',d.t+'\n'+d.x+'\n'+d.u);
-    cp.setAttribute('data-copied-live','Text kopiert.');
-    cp.setAttribute('data-copy-error-live','Kopieren fehlgeschlagen.');
-    cp.textContent='Text kopieren';
-    const t=C.createElement('button');
-    t.type='button';
-    t.className=A+'action';
-    t.setAttribute('data-share-text-only','');
-    t.hidden=true;
-    t.textContent='Link teilen';
-    const cl=C.createElement('button');
-    cl.type='button';
-    cl.className=A+'close';
-    cl.setAttribute('data-share-close','');
-    cl.setAttribute('aria-label','Teilen-Optionen schließen');
-    cl.textContent='×';
-    p.appendChild(a);p.appendChild(cp);p.appendChild(t);p.appendChild(cl);
-    c.appendChild(p);
-  }
-  p.hidden=false;
-  const t=p.querySelector('[data-share-text-only]');
-  if(t&&N.share){t.hidden=false;if(!t._b){t._b=1;t.addEventListener('click',async()=>{try{await N.share({title:d.t,text:d.x,url:d.u})}catch(e){if(e?.name!=='AbortError')st(c,'Teilen fehlgeschlagen.')}})}}
-  const cl=p.querySelector('[data-share-close]');
-  if(cl&&!cl._b){cl._b=1;cl.addEventListener('click',()=>{p.hidden=true;c.querySelector('[data-image-share]')?.focus()})}
-  st(c,msg);
-};
+const dl=(i,ex)=>{const a=C.createElement('a');a.href=i;a.download='echo-kirche-bild.'+(ex||'webp');C.body.appendChild(a);a.click?.();a.remove()};
+const fb=(c,d,msg,i,ex)=>{st(c,msg);if(i)dl(i,ex)};
 const burst=b=>{if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;const s=C.createElement('span');s.className=A+'burst';s.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const f=C.createElement('span');f.className=A+'flake';s.appendChild(f)}b.appendChild(s);setTimeout(()=>s.remove(),800)};
-C.addEventListener('click',async ev=>{const b=ev.target.closest('[data-image-share]');if(!b)return;ev.preventDefault();burst(b);const c=b.closest('.image-card'),i=b.getAttribute('data-share-image');if(!c||!i)return;const d={t:(b.getAttribute('data-share-title')||'Echo Kirche – Weihnachten').trim(),x:(b.getAttribute('data-share-text')||'Weihnachten mit Echo Kirche erleben!').trim(),u:u(b.getAttribute('data-share-url'))},ex=(i.split(/[?#]/)[0].match(/\.(png|jpe?g|svg|webp)$/i)||[,'webp'])[1].toLowerCase().replace('jpeg','jpg');if(!N.share)return fb(c,d,'Direktes Teilen nicht unterstützt.',i);try{if(N.canShare&&typeof File==='function'){let f=F.get(i);if(!f){const r=await fetch(i,{mode:'cors'});if(r.ok){const bl=await r.blob();f=new File([bl],'echo-kirche-bild.'+ex,{type:bl.type||'image/'+ex});F.set(i,f)}}if(f){const pl={files:[f],title:d.t,text:d.x,url:d.u};if(N.canShare(pl))return await N.share(pl);if(N.canShare({files:[f]}))return await N.share({files:[f]})}}return await N.share({title:d.t,text:d.x,url:d.u})}catch(e){if(e?.name==='AbortError')return;try{return await N.share({title:d.t,text:d.x,url:d.u})}catch(e2){if(e2?.name!=='AbortError')fb(c,d,'Bild konnte nicht geteilt werden.',i)}}})
+const tryShare=async(f,d,tx)=>{for(const pl of[{files:[f],title:d.t,text:tx},{files:[f]}]){if(N.canShare(pl)){await N.share(pl);return true}}return false};
+C.addEventListener('click',async ev=>{const dlBtn=ev.target.closest('[data-image-download]');if(dlBtn){ev.preventDefault();const c=dlBtn.closest('.image-card'),i=dlBtn.getAttribute('data-share-image');if(c&&i){st(c,'Bild wird heruntergeladen.');dl(i,ext(i))}return}const b=ev.target.closest('[data-image-share]');if(!b)return;ev.preventDefault();burst(b);const c=b.closest('.image-card'),i=b.getAttribute('data-share-image');if(!c||!i)return;const d={t:(b.getAttribute('data-share-title')||'Echo Kirche – Weihnachten').trim(),x:(b.getAttribute('data-share-text')||'Weihnachten mit Echo Kirche erleben!').trim(),u:u(b.getAttribute('data-share-url'))},ex=ext(i),tx=d.x+'\n'+d.u;if(!N.share)return fb(c,d,'Direktes Teilen nicht unterstützt.',i,ex);try{if(N.canShare&&typeof File==='function'){let f=await mk(i,ex);if(f&&await tryShare(f,d,tx))return;if(f&&f.type!=='image/png'){const p=await toPng(f);if(p&&await tryShare(p,d,tx))return}}return await N.share({title:d.t,text:d.x,url:d.u})}catch(e){if(e?.name!=='AbortError')fb(c,d,'Bild konnte nicht geteilt werden.',i,ex)}})
 })();
