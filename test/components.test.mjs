@@ -668,7 +668,7 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.match(htmlShareGlow, /data-share-text="Komm vorbei – Weihnachten erleben!"/);
     assert.match(htmlShareGlow, /data-share-url="https:\/\/kirche-echo\.de\/weihnachten"/);
     // Ensure <button> is NOT inside <a>
-    assert.match(htmlShareGlow, /<\/a>\s*<button/);
+    assert.match(htmlShareGlow, /<\/div>\s*<button/);
 
     // 3. Glow only (share_enabled: false) + optional label omitted
     const htmlGlowOnly = env.render('components/ImageCardHorizontal.njk', {
@@ -805,12 +805,14 @@ describe('Component Markup & Accessibility Contracts', () => {
         document: {
           body: makeElement('body', dispatchDocClick),
           createElement: (t) => makeElement(t, dispatchDocClick),
+          querySelectorAll: (sel) => (sel === '[data-image-share]' ? [btn] : []),
           addEventListener: (ev, fn) => { docListeners[ev] = docListeners[ev] || []; docListeners[ev].push(fn); }
         }
       };
 
       vm.runInNewContext(copyScript, sandbox);
       vm.runInNewContext(shareScript, sandbox);
+      await new Promise((r) => setTimeout(r, 10));
       const prevented = await dispatchDocClick({ closest: (sel) => (sel === '[data-image-share]' ? btn : null) });
       await new Promise((r) => setTimeout(r, 10));
       return { card, status, prevented };
@@ -848,23 +850,13 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.strictEqual(abortRes.card.querySelector('.image-card__share-fallback'), null);
 
-    // 3. Unsupported browser fallback (desktop) -> download + copy with preferred URL only
-    let copiedText = '';
+    // 3. Unsupported browser (desktop) -> no fallback buttons, announces status only
     const fallbackRes = await runScenario({
-      navigatorMock: {
-        clipboard: { writeText: async (t) => { copiedText = t; } }
-      },
+      navigatorMock: {},
       fetchMock: async () => { throw new Error('should not fetch'); }
     });
-    const fallbackPanel = fallbackRes.card.querySelector('.image-card__share-fallback');
-    assert.ok(fallbackPanel, 'Fallback panel must render when Web Share is unsupported');
-    const downloadLink = fallbackPanel.children.find((c) => c.tagName === 'A');
-    assert.strictEqual(downloadLink.getAttribute('href'), '/assets/images/es26-hero-1-1536x864.webp');
-    assert.ok(downloadLink.hasAttribute('download'));
-    const copyBtn = fallbackPanel.children.find((c) => c.tagName === 'BUTTON' && c.textContent.includes('kopieren'));
-    await copyBtn.dispatchClick();
-    assert.match(copiedText, /https:\/\/kirche-echo\.de\//);
-    assert.doesNotMatch(copiedText, /linktree\.invalid/);
+    assert.strictEqual(fallbackRes.card.querySelector('.image-card__share-fallback'), null);
+    assert.strictEqual(fallbackRes.status.textContent, 'Direktes Teilen nicht unterstützt.');
 
     // 4. Mobile Web Share without file support (e.g. iOS/Android fallback to text+url share menu)
     let mobileSharePayload = null;
