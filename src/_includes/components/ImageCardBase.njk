@@ -39,7 +39,7 @@
 {% set shareBody = (item.meta_text_body or item.metaTextBody or "Weihnachten mit Echo Kirche erleben!") | trim %}
 {% set rawShareUrl = (item.meta_text_link or item.metaTextLink or "") | resolveUrl %}
 {% set shareUrl = rawShareUrl if (rawShareUrl and rawShareUrl.indexOf("https://") == 0) else "https://kirche-echo.de/" %}
-{% set shareAriaLabel = ("Bild teilen: " + item.label) if item.label else "Bild teilen" %}
+{% set shareAriaLabel = ("Einladung teilen: " + item.label) if item.label else "Einladung teilen" %}
 <article class="image-card image-card--{{ imageCardVariant }}{% if isGlow %} image-card--glow{% endif %}">
   {% if shareEnabled %}
   <div class="image-card__link">
@@ -54,11 +54,19 @@
     {% if item.label %}
     <div class="image-card__content">
       <span class="image-card__title">{{ item.label }}</span>
+      {% if shareEnabled %}
+      <a class="image-card__arrow" href="{{ resolvedCardUrl }}" rel="noopener noreferrer" aria-label="{{ item.label or 'Link öffnen' }}">
+      {% else %}
       <span class="image-card__arrow" aria-hidden="true">
+      {% endif %}
         <svg class="fa-svg fa-arrow-right" viewBox="0 0 448 512" fill="currentColor" width="16" height="16">
           <path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
         </svg>
+      {% if shareEnabled %}
+      </a>
+      {% else %}
       </span>
+      {% endif %}
     </div>
     {% endif %}
   {% if shareEnabled %}
@@ -81,7 +89,7 @@
       {% set iconName = "share" %}
       {% include "components/FaIcon.njk" %}
     </span>
-    <span class="image-card__share-label">Bild teilen</span>
+    <span class="image-card__share-label">Einladung teilen</span>
   </button>
   <span class="image-card__share-status" role="status" aria-live="polite"></span>
   <div class="image-card__share-fallback" hidden>
