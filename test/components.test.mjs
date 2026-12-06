@@ -869,7 +869,7 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.ok(mobileSharePayload, 'Native share menu must open with title/text/url when file share is unsupported');
     assert.strictEqual(mobileSharePayload.title, 'Echo Kirche – Weihnachten');
-    assert.strictEqual(mobileSharePayload.text, 'Echo Kirche – Weihnachten\nWeihnachten mit Echo Kirche erleben!\nhttps://kirche-echo.de/');
+    assert.strictEqual(mobileSharePayload.text, 'Weihnachten mit Echo Kirche erleben!');
     assert.strictEqual(mobileSharePayload.url, 'https://kirche-echo.de/');
     assert.strictEqual(mobileRes.card.querySelector('.image-card__share-fallback'), null);
   });

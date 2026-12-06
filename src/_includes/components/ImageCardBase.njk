@@ -91,6 +91,18 @@
     </span>
     <span class="image-card__share-label">Einladung teilen</span>
   </button>
+  <button
+    type="button"
+    class="image-card__download"
+    aria-label="Bild herunterladen"
+    data-image-download
+    data-share-image="{{ imgSrc }}"
+  >
+    <span class="image-card__share-icon" aria-hidden="true">
+      {% set iconName = "download" %}
+      {% include "components/FaIcon.njk" %}
+    </span>
+  </button>
   <span class="image-card__share-status" role="status" aria-live="polite"></span>
   {% endif %}
 </article>
