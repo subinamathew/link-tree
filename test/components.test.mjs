@@ -837,7 +837,7 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.strictEqual(sharedPayload.files.length, 1);
     assert.strictEqual(sharedPayload.files[0].type, 'image/webp');
     assert.strictEqual(sharedPayload.title, 'Echo Kirche – Weihnachten');
-    assert.strictEqual(sharedPayload.text, 'Weihnachten mit Echo Kirche erleben!\nWeitere Infos: https://kirche-echo.de/');
+    assert.strictEqual(sharedPayload.text, 'Echo Kirche – Weihnachten\nWeihnachten mit Echo Kirche erleben!\nhttps://kirche-echo.de/');
     assert.strictEqual(sharedPayload.url, undefined);
 
     // 2. AbortError handled silently (no fallback opened)
@@ -869,7 +869,7 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.ok(mobileSharePayload, 'Native share menu must open with title/text/url when file share is unsupported');
     assert.strictEqual(mobileSharePayload.title, 'Echo Kirche – Weihnachten');
-    assert.strictEqual(mobileSharePayload.text, 'Weihnachten mit Echo Kirche erleben!');
+    assert.strictEqual(mobileSharePayload.text, 'Echo Kirche – Weihnachten\nWeihnachten mit Echo Kirche erleben!\nhttps://kirche-echo.de/');
     assert.strictEqual(mobileSharePayload.url, 'https://kirche-echo.de/');
     assert.strictEqual(mobileRes.card.querySelector('.image-card__share-fallback'), null);
   });
