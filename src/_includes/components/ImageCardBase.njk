@@ -41,7 +41,11 @@
 {% set shareUrl = rawShareUrl if (rawShareUrl and rawShareUrl.indexOf("https://") == 0) else "https://kirche-echo.de/" %}
 {% set shareAriaLabel = ("Bild teilen: " + item.label) if item.label else "Bild teilen" %}
 <article class="image-card image-card--{{ imageCardVariant }}{% if isGlow %} image-card--glow{% endif %}">
+  {% if shareEnabled %}
+  <div class="image-card__link">
+  {% else %}
   <a class="image-card__link" href="{{ resolvedCardUrl }}" rel="noopener noreferrer">
+  {% endif %}
     {% if imgSrc %}
     <div class="image-card__media">
       <img src="{{ imgSrc }}" alt="{{ imgAlt }}" width="{{ imgWidth }}" height="{{ imgHeight }}" loading="lazy" />
@@ -57,7 +61,11 @@
       </span>
     </div>
     {% endif %}
+  {% if shareEnabled %}
+  </div>
+  {% else %}
   </a>
+  {% endif %}
   {% if shareEnabled %}
   <button
     type="button"
