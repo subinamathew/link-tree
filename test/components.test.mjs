@@ -837,8 +837,8 @@ describe('Component Markup & Accessibility Contracts', () => {
     assert.strictEqual(sharedPayload.files.length, 1);
     assert.strictEqual(sharedPayload.files[0].type, 'image/webp');
     assert.strictEqual(sharedPayload.title, 'Echo Kirche – Weihnachten');
-    assert.strictEqual(sharedPayload.text, 'Weihnachten mit Echo Kirche erleben!');
-    assert.strictEqual(sharedPayload.url, 'https://kirche-echo.de/');
+    assert.strictEqual(sharedPayload.text, 'Weihnachten mit Echo Kirche erleben!\nWeitere Infos: https://kirche-echo.de/');
+    assert.strictEqual(sharedPayload.url, undefined);
 
     // 2. AbortError handled silently (no fallback opened)
     const abortRes = await runScenario({
