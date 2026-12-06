@@ -17,7 +17,7 @@ export default [
     socials: [
       {
         platform: 'instagram',
-        url: 'https://www.instagram.com/kircheimbrauhaus/',
+        url: 'https://www.instagram.com/echo.gifhorn/',
         label: 'Instagram (@kircheimbrauhaus)',
       },
       {
