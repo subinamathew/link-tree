@@ -662,7 +662,7 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.match(htmlShareGlow, /class="image-card image-card--vertical image-card--glow"/);
     assert.match(htmlShareGlow, /<button[^>]*class="image-card__share"[^>]*data-image-share/);
-    assert.match(htmlShareGlow, /aria-label="Bild teilen: Weihnachten &quot;2026&quot; &amp; Mehr"/);
+    assert.match(htmlShareGlow, /aria-label="Einladung teilen: Weihnachten &quot;2026&quot; &amp; Mehr"/);
     assert.match(htmlShareGlow, /data-share-image="\/assets\/images\/echo-home-helmstedt-803x1024\.webp"/);
     assert.match(htmlShareGlow, /data-share-title="Echo &amp; Freunde &quot;Weihnachten&quot;"/);
     assert.match(htmlShareGlow, /data-share-text="Komm vorbei – Weihnachten erleben!"/);
@@ -704,13 +704,16 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.match(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/"/);
     assert.doesNotMatch(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/card-specific-url"/);
+    assert.match(htmlBadShareUrl, /<div class="image-card__link">/);
+    assert.doesNotMatch(htmlBadShareUrl, /<a class="image-card__link"/);
   });
 
   test('image-share.js executes native Web Share file flow, handles AbortError silently, and provides safe fallback without current-page URL', async () => {
     const vm = await import('node:vm');
     const shareScript = fs.readFileSync(path.resolve('src/assets/js/image-share.js'), 'utf8');
+    const copyScript = fs.readFileSync(path.resolve('src/assets/js/clipboard-copy.js'), 'utf8');
 
-    const makeElement = (tagName = 'div') => {
+    const makeElement = (tagName = 'div', onDocClick = () => {}) => {
       const attrs = {};
       const children = [];
       const listeners = {};
@@ -739,6 +742,7 @@ describe('Component Markup & Accessibility Contracts', () => {
         addEventListener: (ev, fn) => { listeners[ev] = listeners[ev] || []; listeners[ev].push(fn); },
         dispatchClick: async () => {
           for (const fn of listeners.click || []) await fn({ preventDefault: () => {}, target: el });
+          await onDocClick(el);
         },
         querySelector: (sel) => {
           const cls = sel.startsWith('.') ? sel.slice(1) : null;
@@ -752,7 +756,10 @@ describe('Component Markup & Accessibility Contracts', () => {
           return null;
         },
         closest: (sel) => {
-          if (sel === '.image-card' && el.className.split(/\s+/).includes('image-card')) return el;
+          for (const part of sel.split(',').map((s) => s.trim())) {
+            if (part.startsWith('.') && el.className.split(/\s+/).includes(part.slice(1))) return el;
+            if (part.startsWith('[') && part.endsWith(']') && el.hasAttribute(part.slice(1, -1))) return el;
+          }
           return el.parentNode ? el.parentNode.closest(sel) : null;
         }
       };
@@ -760,17 +767,24 @@ describe('Component Markup & Accessibility Contracts', () => {
     };
 
     const runScenario = async ({ navigatorMock, fetchMock }) => {
-      const docListeners = {};
-      const card = makeElement('article');
+      const docListeners = { click: [] };
+      const dispatchDocClick = async (targetEl) => {
+        let prevented = false;
+        for (const fn of docListeners.click) {
+          await fn({ target: targetEl, preventDefault: () => { prevented = true; } });
+        }
+        return prevented;
+      };
+      const card = makeElement('article', dispatchDocClick);
       card.className = 'image-card image-card--horizontal';
-      const btn = makeElement('button');
+      const btn = makeElement('button', dispatchDocClick);
       btn.className = 'image-card__share';
       btn.setAttribute('data-image-share', '');
       btn.setAttribute('data-share-image', '/assets/images/es26-hero-1-1536x864.webp');
       btn.setAttribute('data-share-title', 'Echo Kirche – Weihnachten');
       btn.setAttribute('data-share-text', 'Weihnachten mit Echo Kirche erleben!');
       btn.setAttribute('data-share-url', 'https://kirche-echo.de/');
-      const status = makeElement('span');
+      const status = makeElement('span', dispatchDocClick);
       status.className = 'image-card__share-status';
       card.appendChild(btn);
       card.appendChild(status);
@@ -789,18 +803,15 @@ describe('Component Markup & Accessibility Contracts', () => {
         fetch: fetchMock,
         window: { location: { href: 'https://linktree.invalid/gf/?secret=1' } },
         document: {
-          body: makeElement('body'),
-          createElement: (t) => makeElement(t),
-          addEventListener: (ev, fn) => { docListeners[ev] = fn; }
+          body: makeElement('body', dispatchDocClick),
+          createElement: (t) => makeElement(t, dispatchDocClick),
+          addEventListener: (ev, fn) => { docListeners[ev] = docListeners[ev] || []; docListeners[ev].push(fn); }
         }
       };
 
+      vm.runInNewContext(copyScript, sandbox);
       vm.runInNewContext(shareScript, sandbox);
-      let prevented = false;
-      await docListeners.click({
-        target: { closest: (sel) => (sel === '[data-image-share]' ? btn : null) },
-        preventDefault: () => { prevented = true; }
-      });
+      const prevented = await dispatchDocClick({ closest: (sel) => (sel === '[data-image-share]' ? btn : null) });
       await new Promise((r) => setTimeout(r, 10));
       return { card, status, prevented };
     };
@@ -854,6 +865,21 @@ describe('Component Markup & Accessibility Contracts', () => {
     await copyBtn.dispatchClick();
     assert.match(copiedText, /https:\/\/kirche-echo\.de\//);
     assert.doesNotMatch(copiedText, /linktree\.invalid/);
+
+    // 4. Mobile Web Share without file support (e.g. iOS/Android fallback to text+url share menu)
+    let mobileSharePayload = null;
+    const mobileRes = await runScenario({
+      navigatorMock: {
+        canShare: () => false,
+        share: async (p) => { mobileSharePayload = p; }
+      },
+      fetchMock: async () => ({ ok: true, blob: async () => ({ type: 'image/webp' }) })
+    });
+    assert.ok(mobileSharePayload, 'Native share menu must open with title/text/url when file share is unsupported');
+    assert.strictEqual(mobileSharePayload.title, 'Echo Kirche – Weihnachten');
+    assert.strictEqual(mobileSharePayload.text, 'Weihnachten mit Echo Kirche erleben!');
+    assert.strictEqual(mobileSharePayload.url, 'https://kirche-echo.de/');
+    assert.strictEqual(mobileRes.card.querySelector('.image-card__share-fallback'), null);
   });
 
   test('storyblok/components.json and content.schema.json validate share and glow fields', async () => {
