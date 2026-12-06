@@ -232,6 +232,10 @@
   }
 }
 
+.image-card__share-fallback[hidden] {
+  display: none;
+}
+
 .image-card__share-fallback {
   position: relative;
   z-index: 2;

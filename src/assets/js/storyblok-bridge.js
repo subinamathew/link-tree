@@ -121,10 +121,11 @@
       const cls = `image-card ${isV ? 'image-card--vertical' : 'image-card--horizontal'}${isGlow ? ' image-card--glow' : ''}`;
       const sUrl = resolveUrl(b.meta_text_link || b.metaTextLink);
       const shareUrl = sUrl.startsWith('https://') ? sUrl : 'https://kirche-echo.de/';
-      const shareBtn = isShare ? `<button type="button" class="image-card__share" aria-label="${esc(label ? `Bild teilen: ${label}` : 'Bild teilen')}" data-image-share data-share-image="${esc(src)}" data-share-title="${esc(b.meta_text_heading || b.metaTextHeading || 'Echo Kirche – Weihnachten')}" data-share-text="${esc(b.meta_text_body || b.metaTextBody || 'Weihnachten mit Echo Kirche erleben!')}" data-share-url="${esc(shareUrl)}"><span class="image-card__share-label">Bild teilen</span></button><span class="image-card__share-status" role="status" aria-live="polite"></span>` : '';
+      const shareBtn = isShare ? `<button type="button" class="image-card__share" aria-label="${esc(label ? `Einladung teilen: ${label}` : 'Einladung teilen')}" data-image-share data-share-image="${esc(src)}" data-share-title="${esc(b.meta_text_heading || b.metaTextHeading || 'Echo Kirche – Weihnachten')}" data-share-text="${esc(b.meta_text_body || b.metaTextBody || 'Weihnachten mit Echo Kirche erleben!')}" data-share-url="${esc(shareUrl)}"><span class="image-card__share-label">Einladung teilen</span></button><span class="image-card__share-status" role="status" aria-live="polite"></span>` : '';
       const linkOpen = isShare ? '<div class="image-card__link">' : `<a class="image-card__link" href="${esc(url)}" rel="noopener noreferrer">`;
       const linkClose = isShare ? '</div>' : '</a>';
-      li.innerHTML = `<article class="${cls}">${linkOpen}${src ? `<div class="image-card__media"><img src="${esc(src)}" alt="${esc(label)}" loading="lazy"></div>` : ''}${label ? `<div class="image-card__content"><span class="image-card__title">${esc(label)}</span><span class="image-card__arrow" aria-hidden="true">${I.arr}</span></div>` : ''}${linkClose}${shareBtn}</article>`;
+      const arrowEl = isShare ? `<a class="image-card__arrow" href="${esc(url)}" rel="noopener noreferrer" aria-label="${esc(label || 'Link öffnen')}">${I.arr}</a>` : `<span class="image-card__arrow" aria-hidden="true">${I.arr}</span>`;
+      li.innerHTML = `<article class="${cls}">${linkOpen}${src ? `<div class="image-card__media"><img src="${esc(src)}" alt="${esc(label)}" loading="lazy"></div>` : ''}${label ? `<div class="image-card__content"><span class="image-card__title">${esc(label)}</span>${arrowEl}</div>` : ''}${linkClose}${shareBtn}</article>`;
       return;
     }
 

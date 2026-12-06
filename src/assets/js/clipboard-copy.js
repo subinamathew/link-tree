@@ -43,8 +43,8 @@
     const originalText = labelSpan ? labelSpan.textContent : '';
     const feedbackText = btn.getAttribute('data-copied-text') || 'Kopiert!';
 
-    const copyWrapper = btn.closest('.donation-card__copy-wrapper, .accordion-buttons__copy-wrapper') || btn.parentElement;
-    const liveRegion = copyWrapper?.querySelector('.donation-card__live-region, .accordion-buttons__live-region');
+    const copyWrapper = btn.closest('.donation-card__copy-wrapper, .accordion-buttons__copy-wrapper, .image-card') || btn.parentElement;
+    const liveRegion = copyWrapper?.querySelector('.donation-card__live-region, .accordion-buttons__live-region, .image-card__share-status');
     const liveSuccessMessage = btn.getAttribute('data-copied-live') || feedbackText;
 
     copyTextToClipboard(textToCopy, () => {
@@ -58,6 +58,8 @@
         btn.setAttribute('aria-label', defaultLabel);
         if (liveRegion) liveRegion.textContent = '';
       }, 2000);
+    }, () => {
+      if (liveRegion) liveRegion.textContent = btn.getAttribute('data-copy-error-live') || 'Kopieren fehlgeschlagen.';
     });
   });
 })();
