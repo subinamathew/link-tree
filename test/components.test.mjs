@@ -704,6 +704,8 @@ describe('Component Markup & Accessibility Contracts', () => {
     });
     assert.match(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/"/);
     assert.doesNotMatch(htmlBadShareUrl, /data-share-url="https:\/\/kirche-echo\.de\/card-specific-url"/);
+    assert.match(htmlBadShareUrl, /<div class="image-card__link">/);
+    assert.doesNotMatch(htmlBadShareUrl, /<a class="image-card__link"/);
   });
 
   test('image-share.js executes native Web Share file flow, handles AbortError silently, and provides safe fallback without current-page URL', async () => {
@@ -854,6 +856,21 @@ describe('Component Markup & Accessibility Contracts', () => {
     await copyBtn.dispatchClick();
     assert.match(copiedText, /https:\/\/kirche-echo\.de\//);
     assert.doesNotMatch(copiedText, /linktree\.invalid/);
+
+    // 4. Mobile Web Share without file support (e.g. iOS/Android fallback to text+url share menu)
+    let mobileSharePayload = null;
+    const mobileRes = await runScenario({
+      navigatorMock: {
+        canShare: () => false,
+        share: async (p) => { mobileSharePayload = p; }
+      },
+      fetchMock: async () => ({ ok: true, blob: async () => ({ type: 'image/webp' }) })
+    });
+    assert.ok(mobileSharePayload, 'Native share menu must open with title/text/url when file share is unsupported');
+    assert.strictEqual(mobileSharePayload.title, 'Echo Kirche – Weihnachten');
+    assert.strictEqual(mobileSharePayload.text, 'Weihnachten mit Echo Kirche erleben!');
+    assert.strictEqual(mobileSharePayload.url, 'https://kirche-echo.de/');
+    assert.strictEqual(mobileRes.card.querySelector('.image-card__share-fallback'), null);
   });
 
   test('storyblok/components.json and content.schema.json validate share and glow fields', async () => {
