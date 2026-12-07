@@ -121,8 +121,7 @@
   }
 }
 
-.image-card__share,
-.image-card__download {
+.image-card__share {
   position: absolute;
   inset-block-start: var(--space-sm);
   inset-inline-end: var(--space-sm);
@@ -158,14 +157,6 @@
     outline: 3px solid var(--color-focus-ring);
     outline-offset: 3px;
   }
-}
-
-.image-card__share {
-  inset-inline-end: calc(var(--space-sm) + 2.9rem);
-}
-
-.image-card__download {
-  padding-inline: 0.65rem;
 }
 
 .image-card__share-icon {
